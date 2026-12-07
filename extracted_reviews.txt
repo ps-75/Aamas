@@ -1,0 +1,333 @@
+--- PAGE 1 ---
+Go to AAAI 2027 Conference homepage (/group?id=AAAI.org/2027/Conference)
+22 Jul 2026 (modified: 25 Sept 2026) Submitted to AAAI 2027
+Conference, Area Chairs, Senior Program Committee, Program Committee, Authors
+Revisions (/revisions?id=FEAh6MBWqF) BibTeX
+CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
+RefurbTrust: A Trustworthy
+Multimodal AI Framework for
+Refurbished Products Prices
+ (/pdf?
+id=FEAh6MBWqF)
+Abhishek Borad (/profile?id=~Abhishek_Borad1),
+G. Srichetan Reddy (/profile?id=~G._Srichetan_Reddy1),
+Ashutosh Kumar Sinha (/profile?id=~Ashutosh_Kumar_Sinha1),
+Rahul Mishra (/profile?id=~Rahul_Mishra1),
+Pritam Anand (/profile?id=~Pritam_Anand1)
+TL;DR: Multimodal AI framework for reliable price estimation of refurbished product
+Abstract:
+The rapid growth of refurbished product marketplaces has created a pressing need for trustworthy automated pricing.
+Existing multimodal pricing models estimate a single price rather than indicating prediction reliability, despite the uncertainty
+arising from heterogeneous product conditions and noisy visual and textual descriptions. We propose \textbf{RefurbTrust}, a
+multimodal, uncertainty-aware framework that predicts calibrated price intervals rather than point estimates, enabling
+transparent, risk-aware pricing decisions. RefurbTrust employs frozen CLIP ViT-L/14 vision--language encoders with a
+bidirectional cross-attention fusion module to model images and textual descriptions jointly. To directly optimize prediction
+intervals, we adopt Tube Loss, which jointly estimates the lower and upper interval bounds within a single objective, and
+combine it with conformal recalibration to provide finite-sample coverage guarantees. To facilitate research on trustworthy
+pricing for refurbished products, we curate a large-scale multimodal dataset containing \textbf{51,783} product listings
+spanning \textbf{13} categories, each paired with an image, a textual description, and a market price. Extensive experiments
+across multimodal, image-only, and text-only settings demonstrate that RefurbTrust consistently achieves well-calibrated
+\textbf{95%} prediction intervals with narrower intervals and competitive or superior Interval Scores compared with
+conformalized quantile regression.
+Primary Topic: PEAI: Safety, Robustness & Trustworthiness
+Secondary Topics: APP: AI for Education & Learning Technologies
+Country of Institutions: India
+Reproducibility Checklist: pdf (/attachment?id=FEAh6MBWqF&name=reproducibility_checklist)
+Code and Data Supplement: zip (/attachment?id=FEAh6MBWqF&name=code_and_data_supplement)
+Submission Policies Acknowledgement: I confirm that all authors have up-to-date OpenReview profiles, including their
+full publication name, current position, institution-affiliated email address, and DBLP URL if available.  
+I understand that submissions with incomplete author profiles will be subject to desk rejection., I confirm that neither this
+manuscript nor a substantially similar version of it is currently under review at another archival venue., I confirm that any
+other relevant simultaneous submissions by any author of this manuscript are cited in this manuscript in anonymous form as
+"under review" work.
+Reciprocal Reviewer Nomination: Rahul Mishra (/profile?id=~Rahul_Mishra1)
+Reciprocal Reviewer Nomination Confirmation: We have nominated a qualified author (see above)
+Submission Number: 43394
+
+ 
+
+ 
+
+
+
+
+
+
+
+OpenReview.net(/)
+11/15/26, 3:18 PM RefurbTrust: A Trustworthy Multimodal AI Framework for Refurbished Products Prices | OpenReview
+https://openreview.net/forum?id=FEAh6MBWqF 1/7
+--- PAGE 2 ---
+Search keywords... Sort: Newest First
+4 / 4 replies shown
+Add: Withdrawal
+Filter by reply type... Filter by author...
+− ＝ 
+ Everyone Program Chairs Submission43394... Submission43394... Submission43394...
+Submission43394... Submission43394... Submission43394... AI Reviewer
+Submission43394... 
+Paper Decision
+Decision by Program Chairs 25 Sept 2026, 00:19 (modified: 25 Sept 2026, 16:05)
+Program Chairs, Authors, Program Committee Submitted, Area Chairs, Secondary Senior Program Committee, Senior
+Program Committee
+Revisions (/revisions?id=06UbgLEema)
+
+
+
+Decision: Reject
+Comment:
+This paper did not advance to Phase 2 review for the AAAI-27 conference. The paper was reviewed by at least two human
+reviewers and at least one senior member of the program committee in Phase 1. In addition, papers with at least one
+positive review were examined by one program chair or associate program chair to ensure the rejection was justified. This
+decision is final. The provided reviews contain more detail, which we hope will be beneficial to the progress of this
+research.
+Official Review of Submission
+Official Review by Program Committee fbXx 03 Sept 2026, 16:48 (modified: 07 Oct 2026, 01:02)
+Program Chairs, Area Chairs, Senior Program Committee, Program Committee fbXx, Authors, Program Committee
+Submitted
+Revisions (/revisions?id=AYibtEl8hy)
+
+
+
+Paper Summary:
+This paper presents RefurbTrust, a multimodal framework for refurbished product price prediction. It combines frozen
+CLIP features, cross-attention, Tube Loss, deep ensembles, and conformal calibration. The model predicts 95% price
+intervals instead of point estimates. It is evaluated on a new dataset with 51,783 listings from 13 categories.
+Strengths:
+1. The paper studies an important practical problem. Price intervals are more informative than point predictions for
+uncertain markets.
+2. The new multimodal dataset is large and covers diverse product categories. It may be useful to the research
+community if released with clear documentation.
+3. The experiments include multimodal, image-only, and text-only settings. The paper also reports coverage, interval
+width, and Interval Score.
+Weaknesses:
+1. The proposed cross-attention appears to be mathematically degenerate. Each CLIP embedding is treated as a
+sequence of length one. The attention softmax is therefore always one. The module reduces to linear projection and
+concatenation.
+2. The conformal coverage guarantee is unclear. The same 15% split seems to be used for validation and calibration.
+Figure 2 also suggests that calibrated ensemble intervals are averaged. Neither procedure preserves the stated
+standard split-conformal guarantee.
+≡
+11/15/26, 3:18 PM RefurbTrust: A Trustworthy Multimodal AI Framework for Refurbished Products Prices | OpenReview
+https://openreview.net/forum?id=FEAh6MBWqF 2/7
+--- PAGE 3 ---
+3. The evaluation is not strong enough for the main claims. Only CQR is used as the main interval baseline. There is no
+concatenation baseline or point-regression-plus-conformal baseline. Some reported PICP values also seem
+inconsistent with the category sample sizes.
+Justification of Recommendation:
+The problem and dataset have value. However, the main fusion module does not perform the claimed cross-modal
+interaction. The finite-sample guarantee is also not established for the reported pipeline. These are central method issues,
+not minor presentation problems. The paper would require method changes and new experiments.
+Specific Points of Feedback for Rebuttal:
+1. Please explain how cross-attention works with one image embedding and one text embedding. If token-level features
+were used in the code, please provide the exact tensor shapes and correct the equations.
+2. Please clarify the full data split and calibration order. Was the validation set also used for conformal calibration? Was
+conformal calibration applied before or after ensemble averaging?
+3. Please explain how the PICP values were calculated, especially for the Games category with only 120 samples. Were
+the results averaged across multiple splits? Please also report the number of test samples and covered samples for
+each category.
+Rating: 5: Marginally below acceptance threshold
+Confidence: 3: The reviewer is fairly confident that the evaluation is correct
+Review
+Official Review by Program Committee 79Ks 29 Aug 2026, 03:11 (modified: 07 Oct 2026, 01:02)
+Program Chairs, Area Chairs, Senior Program Committee, Program Committee 79Ks, Authors, Program Committee
+Submitted
+Revisions (/revisions?id=C72nncAYLg)
+
+
+
+Paper Summary:
+This paper proposes RefurbTrust, an uncertainty-aware multimodal framework for refurbished-product pricing. Instead of
+predicting a single price, it predicts a 95% price interval from product images and text. The method uses frozen CLIP ViT-
+L/14 encoders, bidirectional cross-attention fusion, a five-member ensemble trained with Tube Loss, and post-hoc
+conformal recalibration. The authors also curate a dataset of 51,783 listings across 13 categories and train category-
+specific models. Experiments compare multimodal, image-only, and text-only inputs and Tube Loss + conformal
+recalibration against CQR. The paper reports nominal coverage across all categories in the multimodal setting and
+narrower intervals than CQR in 11/13 categories, concluding that RefurbTrust provides more reliable and actionable pricing
+uncertainty.
+Strengths:
+1. Replacing point prices with prediction intervals is well motivated for heterogeneous second-hand/refurbished goods,
+where predictive uncertainty is practically important.
+2. Useful multimodal dataset. The 51,783-listing, 13-category image-text-price dataset could be a useful benchmark.
+3. The paper evaluates multiple product categories, modality ablations, CQR, and several interval-quality metrics rather
+than reporting coverage alone.
+Weaknesses:
+1. The paper reports a 70/15/15 train/calibration-validation/test split, but the same “validation” data appear to be
+repeatedly used to tune the Tube-Loss parameter δ based on empirical coverage before conformal calibration. If the
+same labels are used for model/hyperparameter selection and the final conformal quantile, the standard split-
+conformal finite-sample guarantee does not directly apply [1]. Figure 2 also appears to conformalize ensemble
+members before averaging; averaging individually valid intervals does not generally preserve coverage. The exact
+validation/calibration split and order of aggregation/calibration must be clarified.
+2. “Games” contains only 120 samples; a 15% calibration split gives about 18 examples. At 95% coverage, Eq. (6) requires
+the ⌈ 0.95(18+1) ⌉ =19-th order statistic from only 18 calibration scores, so a finite standard split-conformal interval is
+unavailable without an additional convention. Likewise, an approximately 18-example test set cannot yield PICP
+=0.9588 or 0.9621. This suggests that the actual splitting/aggregation procedure differs from the manuscript.
+11/15/26, 3:18 PM RefurbTrust: A Trustworthy Multimodal AI Framework for Refurbished Products Prices | OpenReview
+https://openreview.net/forum?id=FEAh6MBWqF 3/7
+--- PAGE 4 ---
+3. The paper explicitly treats each CLIP embedding as a length-one sequence. Attention therefore has one key/value,
+making the softmax identically one: image-to-text attention reduces to a projected text value and is independent of
+the image query, and vice versa. Thus the proposed mechanism is effectively projected concatenation, not query-
+dependent cross-modal attention, contradicting the claimed benefit over concatenation. Token-/patch-level features
+would be needed for genuine cross-attention.
+4. The paper states that architecture and modalities are held fixed so that only the objective changes, yet later attributes
+a 2× complexity advantage to CQR requiring two separate networks. Separate networks are an implementation choice,
+not intrinsic to neural quantile regression; a shared representation with two quantile outputs is straightforward. A
+matched-architecture baseline is needed before claiming computational superiority.
+5. The unimodal-coverage discussion does not cleanly match Table 3: the listed failures mix objectives and omit several
+under-covered cases (e.g., TL+CR text-only additionally under-covers on Books, Cycle, Game Ent., Laptop, Mobile, and
+WM). More importantly, the advantage is metric-dependent: TL+CR yields narrower multimodal intervals in 11/13
+categories, whereas CQR achieves a lower Interval Score in 8/13 categories. The width/score trade-off should therefore
+be stated explicitly. The lack of repeated splits or uncertainty estimates is also concerning given the highly unequal
+category sizes.
+6. Multimodal second-hand price prediction predates this work [2]; multimodal conformal regression has already been
+studied [3]; direct neural prediction-interval optimization with ensembles predates Tube Loss [4]; and uncertainty-
+aware CQR explicitly addresses aleatoric versus epistemic uncertainty [5]. Thus the clearest novelty appears to be the
+specific refurbished-product application and dataset, rather than a new multimodal/UQ methodology. The related-
+work discussion should be revised accordingly.
+[1] Romano, Y., Patterson, E., & Candès, E. J. (2019). Conformalized quantile regression. Advances in Neural Information
+Processing Systems, 32.
+[2] Han, L., Yin, Z., Xia, Z., Tang, M., & Jin, R. (2020). Price suggestion for online second-hand items with texts and images. In
+Proceedings of the 28th ACM International Conference on Multimedia (pp. 2784–2792). Association for Computing
+Machinery.
+[3] Bose, A., Ethier, J., & Guinand, P. (2024). Conformal prediction for multimodal regression. arXiv preprint
+arXiv:2410.19653.
+[4] Pearce, T., Brintrup, A., Zaki, M., & Neely, A. (2018). High-quality prediction intervals for deep learning: A distribution-
+free, ensembled approach. Proceedings of the 35th International Conference on Machine Learning, 80, 4075–4084.
+[5] Rossellini, R., Foygel Barber, R., & Willett, R. (2024). Integrating uncertainty awareness into conformalized quantile
+regression. Proceedings of the 27th International Conference on Artificial Intelligence and Statistics, 238, 1540–1548.
+Justification of Recommendation:
+The paper addresses a useful application, contributes a potentially valuable multimodal dataset, and evaluates prediction
+intervals across many product categories. However, the strongest claims depend on issues that appear methodological
+rather than cosmetic: the conformal protocol is insufficiently specified to justify the claimed finite-sample guarantee, the
+reported small-category results are inconsistent with the stated split, and the proposed length-one cross-attention
+mathematically collapses. The unmatched CQR comparison, inconsistencies between Table 3 and the discussion, and
+limited methodological novelty further weaken the evidence. I would rate the work substantially higher if the authors can
+resolve the conformal/splitting inconsistencies, clarify the actual fusion implementation, and narrow or substantiate the
+comparative and trustworthiness claims.
+Specific Points of Feedback for Rebuttal:
+1. Are independent data used to tune δ  and to compute the final conformal quantile? Please give the exact sample
+counts and the order of training, ensemble aggregation, and conformalization.
+2. With 120 total examples, how is Eq. (6) implemented at 95% coverage after a 70/15/15 split, where n_cal ≈ 18? How are
+PICP values such as 0.9588 obtained from the stated test split?
+3. Do Eqs. (1)–(2) actually operate on length-one pooled CLIP embeddings, as stated, or on token/patch sequences in the
+implementation? If length one, where does query-dependent attention arise?
+4. Does CQR use two completely separate networks or a matched shared backbone with two output quantiles? Please
+reconcile the claim that only the loss differs with the later claim of 2× parameter/training cost.
+5. Please reconcile the unimodal-coverage discussion with the reported values. Also, how should the width/Interval-Score
+trade-off be interpreted, given that TL+CR is narrower in 11/13 multimodal categories while CQR has a lower Interval
+11/15/26, 3:18 PM RefurbTrust: A Trustworthy Multimodal AI Framework for Refurbished Products Prices | OpenReview
+https://openreview.net/forum?id=FEAh6MBWqF 4/7
+--- PAGE 5 ---
+Score in 8/13?
+Rating: 5: Marginally below acceptance threshold
+Confidence: 3: The reviewer is fairly confident that the evaluation is correct
+AI Review
+AI Review by AI Reviewer ( ) 27 Jul 2026, 17:29 (modified: 25 Sept 2026, 03:28)
+Program Chairs, AI Reviewer, Area Chairs, Senior Program Committee, Authors, Program Committee Submitted
+Revisions (/revisions?id=nUj8BNnCSB)
+ 
+
+
+Review:
+Title: RefurbTrust: A Trustworthy Multimodal AI Framework for Refurbished Products Prices
+Synopsis of the paper
+The paper studies uncertainty-aware pricing from product images and textual descriptions. RefurbTrust combines frozen
+vision-language encoders, multimodal fusion, joint interval-bound prediction, conformal calibration, and ensemble
+disagreement. It also introduces a category-diverse second-hand-product dataset and evaluates coverage, interval width,
+and Interval Score against conformalized quantile regression.
+Summary of Review
+The task is relevant because heterogeneous product listings require uncertainty information beyond point predictions, and
+the category-wise dataset is a useful application contribution. However, Table 3 shows a width-versus-Interval-Score
+tradeoff rather than the general quality advantage suggested in the abstract, while an NMPIW of 1.9183 for Games
+undercuts the claim of actionable intervals. The stated cross-attention degenerates mathematically on length-one
+embeddings, and the described calibration protocol does not establish the claimed finite-sample guarantee. Further
+numerical inconsistencies prevent reconstruction of key results.
+Strengths
+The evaluation reports category-level results rather than only an aggregate. Table 3 therefore exposes substantial
+differences across product types, including categories where the proposed objective improves width and others where
+it performs worse on Interval Score.
+The dataset covers markedly different price scales and category frequencies. Table 1 documents categories ranging
+from books to real estate, providing a demanding setting for studying scale-sensitive interval estimation.
+The evaluation includes Interval Score alongside PICP and NMPIW. This is important because Interval Score accounts
+for both width and coverage violations, revealing tradeoffs that coverage or width alone would conceal.
+Weaknesses
+The headline empirical conclusion obscures a substantial quality tradeoff. Although multimodal TL+CR has lower
+NMPIW than CQR in 11 of 13 categories in Table 3, CQR has lower Interval Score in 8 of 13, including large gaps for
+Cars, Cycle, Flat, and Printer. Moreover, Games has NMPIW 1.9183, meaning its average interval exceeds the entire
+target range used for normalization; relative width wins therefore do not establish the claimed actionable intervals.
+The stated cross-attention cannot perform query-dependent cross-modal interaction. Equations (1)–(2) explicitly treat
+each pooled CLIP embedding as a length-one sequence, so the attention softmax is a scalar equal to one and 
+reduces to the text value projection independently of the image query. This undermines the central fusion
+interpretation and makes the query/key projections functionally redundant.
+The finite-sample guarantee is not established by the stated protocol. The split is 70:15:15 into training,
+“calibration/validation,” and test, yet  is selected using validation PICP and Equations (5)–(7) then require untouched
+calibration data; Figure 2 also places CR before ensemble averaging. For Games, 18 calibration points make Equation
+(6)’s requested rank , beyond the available scores, so the stated formula cannot produce the
+claimed finite 95% interval.
+The numerical results do not reconcile with the definitions. The 120 Games samples imply 18 test examples, making
+PICP a multiple of , but Table 3 reports values such as 0.9588 and 0.9621 without describing repeated splits or
+averaging. Separately, every multimodal PICP exceeds 0.95, so the stated CWC formula gives CWC = NMPIW, whereas
+Figure 3(c) plots materially different values.
+Aimg→txt
+δ
+⌈0.95(18 + 1)⌉ = 19
+1/18
+11/15/26, 3:18 PM RefurbTrust: A Trustworthy Multimodal AI Framework for Refurbished Products Prices | OpenReview
+https://openreview.net/forum?id=FEAh6MBWqF 5/7
+--- PAGE 6 ---
+Valid lower and upper bounds are not ensured. The Methodology section uses two unconstrained outputs, while the
+absolute-width term in Equation (4) does not impose . Reversed outputs make the piecewise loss cases
+overlap and violate the ordered-interval assumption underlying PICP, Interval Score, and conformal scoring.
+The evaluation does not isolate the claimed mechanism or establish its positioning. Table 3 compares multimodal
+against unimodal inputs but not cross-attention against concatenation, and CQR is the only interval baseline. Prior top-
+tier work on uncertainty-aware multimodal regression (Ma et al., 2021) and skew-adaptive conformal intervals (Sesia &
+Romano, 2021) appears neither in Related Work, References, nor Table 3, limiting attribution and comparison.
+Suggestions for Improvement
+The prediction target should be defined before the trust motivation. The paper alternates among listed, market,
+resale, actual, and ground-truth price; distinguishing asking price from transaction or fair-market value is necessary to
+delimit what calibrated coverage means for buyers and sellers.
+Temporal and seller-grouped evaluations would better match marketplace deployment. A random per-category split
+does not test price drift, repeated listings, seller-specific patterns, or near-duplicate leakage, despite the paper’s
+emphasis on recency and changing market conditions.
+Conditional reliability analysis would connect marginal coverage to listing-level risk. Coverage and width stratified by
+price tier, category frequency, condition, and description completeness—together with uncovered examples—would
+show whether failures concentrate in consequential subpopulations.
+Robustness experiments with missing, corrupted, or contradictory modalities would test the stated motivation more
+directly. The current ablation evaluates complete multimodal input or removes a modality entirely, rather than
+modeling the noisy and ambiguous information emphasized in the Introduction.
+Additional Details and Minor Issues
+Table 3 labels NMPIW as INR-valued although the defined metric is dimensionless; Figure 3 instead labels width as
+MPIW.
+Table 2’s “Mean Log-Price” values numerically equal the logarithms of the raw means, not evidently the empirical
+means of log prices.
+The Evaluation Metrics section says three metrics are used but defines four.
+The image-only undercoverage claim conflicts with Table 3: TL+CR Bikes and Fridges exceed 0.95.
+Equation (9) omits normalization by the test-set size, so cross-category  magnitudes scale with sample count.
+The stated 130-network count assumes five networks per objective, while the complexity section claims CQR requires
+twice as many networks.
+References
+Ma, H., Han, Z., Zhang, C., Fu, H., Zhou, J. T., & Hu, Q. (2021). Trustworthy multimodal regression with mixture of
+normal-inverse gamma distributions. Advances in Neural Information Processing Systems, 34, 6881–6893. (dblp.org
+(https://dblp.org/rec/conf/nips/MaHZFZH21.html))
+Sesia, M., & Romano, Y. (2021). Conformal prediction using conditional histograms. Advances in Neural Information
+Processing Systems, 34, 6304–6315. (proceedings.neurips.cc
+(https://proceedings.neurips.cc/paper_files/paper/2021/hash/31b3b31a1c2f8a370206f111127c0dbd-Abstract.html))
+μ1(x) ≤ μ2(x)
+σmodel
+About OpenReview (/about) Contact (/contact)
+FAQ (https://docs.openreview.net/getting-
+started/frequently-asked-questions)
+Hosting a Venue (/group?
+id=OpenReview.net/Support)
+Sponsors (/sponsors) Terms of Use (/legal/terms) / Privacy Policy
+(/legal/privacy)
+All Venues (/venues) Donate (/donate)
+11/15/26, 3:18 PM RefurbTrust: A Trustworthy Multimodal AI Framework for Refurbished Products Prices | OpenReview
+https://openreview.net/forum?id=FEAh6MBWqF 6/7
+--- PAGE 7 ---
+OpenReview (/about) is a long-term project to advance science through improved peer review
+with legal nonprofit status. We gratefully acknowledge the support of the OpenReview
+Sponsors (/sponsors). © 2026 OpenReview
+11/15/26, 3:18 PM RefurbTrust: A Trustworthy Multimodal AI Framework for Refurbished Products Prices | OpenReview
+https://openreview.net/forum?id=FEAh6MBWqF 7/7

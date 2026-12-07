@@ -1,0 +1,86 @@
+{
+  "bikes": {
+    "total": 269,
+    "train": 161,
+    "val": 27,
+    "calib": 40,
+    "test": 41
+  },
+  "books": {
+    "total": 286,
+    "train": 172,
+    "val": 29,
+    "calib": 43,
+    "test": 42
+  },
+  "cars": {
+    "total": 203,
+    "train": 122,
+    "val": 20,
+    "calib": 30,
+    "test": 31
+  },
+  "cycle": {
+    "total": 189,
+    "train": 113,
+    "val": 19,
+    "calib": 28,
+    "test": 29
+  },
+  "flat": {
+    "total": 326,
+    "train": 196,
+    "val": 33,
+    "calib": 49,
+    "test": 48
+  },
+  "fridges": {
+    "total": 398,
+    "train": 239,
+    "val": 40,
+    "calib": 60,
+    "test": 59
+  },
+  "games_entertainment": {
+    "total": 488,
+    "train": 293,
+    "val": 49,
+    "calib": 73,
+    "test": 73
+  },
+  "laptop": {
+    "total": 781,
+    "train": 469,
+    "val": 78,
+    "calib": 117,
+    "test": 117
+  },
+  "mobiles": {
+    "total": 583,
+    "train": 350,
+    "val": 58,
+    "calib": 87,
+    "test": 88
+  },
+  "printer": {
+    "total": 246,
+    "train": 148,
+    "val": 25,
+    "calib": 37,
+    "test": 36
+  },
+  "tv": {
+    "total": 432,
+    "train": 259,
+    "val": 43,
+    "calib": 65,
+    "test": 65
+  },
+  "washingmachine": {
+    "total": 434,
+    "train": 260,
+    "val": 43,
+    "calib": 65,
+    "test": 66
+  }
+}

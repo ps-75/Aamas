@@ -1,0 +1,15 @@
+# Large binary datasets, embeddings, and raw image archives (exceed GitHub 100MB limit)
+extracted_features/
+RFP_Dataset/
+RFP_Dataset.zip
+seperate_embeddings.zip
+image_embeddings/
+split_embeddings/
+text_embeddings/
+
+# Python cache & temporary files
+__pycache__/
+*.py[cod]
+*$py.class
+*.tmp
+.ipynb_checkpoints/
