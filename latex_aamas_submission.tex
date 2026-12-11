@@ -1,0 +1,497 @@
+\documentclass[sigconf,anonymous]{acmart}
+
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{graphicx}
+
+%% Remove non-essential ACM reference block for anonymous review draft; restore for camera-ready.
+\settopmatter{printacmref=false}
+\renewcommand\footnotetextcopyrightpermission[1]{}
+\acmConference[AAMAS '27]{Proc.\ of the 26th International Conference on Autonomous Agents and Multiagent Systems (AAMAS 2027)}{May 3--7, 2027}{Hanoi, Vietnam}
+
+\begin{document}
+
+\title{RefurbTrust: A Trustworthy Multimodal AI Framework for Refurbished Products Prices}
+
+\author{Anonymous Authors}
+\affiliation{%
+  \institution{Anonymous Institution}
+  \country{Anonymous}
+}
+
+\begin{abstract}
+The rapid growth of refurbished product marketplaces has created a pressing need for trustworthy automated pricing. Existing multimodal pricing models estimate a single price rather than indicating prediction reliability, despite the uncertainty arising from heterogeneous product conditions and noisy visual and textual descriptions. We propose \textbf{RefurbTrust}, a multimodal, uncertainty-aware framework that predicts calibrated asking resale price intervals rather than point estimates, enabling transparent, risk-aware pricing decisions. RefurbTrust employs frozen CLIP ViT-L/14 vision--language encoders with a token-level bidirectional cross-attention fusion module over $49$ spatially pooled ($7\times 7$ from $16\times 16$) image patches and $32$ masked text tokens (paired with four pooled-feature MLP heads in a five-member deep ensemble) to model images and textual descriptions jointly. To directly optimize prediction intervals, we adopt bound-ordered Tube Loss in category-standardized log-price space, which jointly estimates the lower and upper interval bounds within a single objective, and combine ensemble-first mean aggregation across all five heads with post-hoc split-conformal calibration on strictly untouched calibration data to provide finite-sample coverage guarantees. To facilitate research on trustworthy pricing for refurbished products, we curate a verified multimodal dataset containing \textbf{4,635} product listings (audited from 5,605 raw scraped entries) spanning \textbf{12} categories, each paired with an image, a textual description, and a listed asking price. Extensive experiments across multimodal, image-only, and text-only settings, alongside point-regression conformal, concatenation conformal, and parameter-matched ($1\times$) conformalized quantile regression (CQR) baselines, demonstrate that RefurbTrust consistently achieves well-calibrated \textbf{95\%} prediction intervals on 12/12 categories (mean PICP $= 0.9823$, mean CWC $= 1.0172$; achieving $12/12$ category means and $46/60$ run-level passes across five random splits at $0.9699$ mean PICP) whereas matched CQR drops below nominal coverage on three categories (mean CWC $= 1.4248$; $11/12$ category means and $45/60$ runs across five splits). We further characterize the width-versus-Interval-Score trade-off between joint Tube Loss and pinball-based CQR across heterogeneous price distributions.
+\end{abstract}
+
+\begin{CCSXML}
+<ccs2012>
+ <concept>
+  <concept_id>10010147.10010178</concept_id>
+  <concept_desc>Computing methodologies~Artificial intelligence</concept_desc>
+  <concept_significance>500</concept_significance>
+ </concept>
+ <concept>
+  <concept_id>10010147.10010257</concept_id>
+  <concept_desc>Computing methodologies~Machine learning</concept_desc>
+  <concept_significance>500</concept_significance>
+ </concept>
+ <concept>
+  <concept_id>10010405.10003550.10003555</concept_id>
+  <concept_desc>Applied computing~Online shopping</concept_desc>
+  <concept_significance>300</concept_significance>
+ </concept>
+</ccs2012>
+\end{CCSXML}
+
+\ccsdesc[500]{Computing methodologies~Artificial intelligence}
+\ccsdesc[500]{Computing methodologies~Machine learning}
+\ccsdesc[300]{Applied computing~Online shopping}
+
+\keywords{Prediction Intervals, Multimodal Learning, Conformal Calibration, Refurbished Marketplaces, Trustworthy Pricing Agents}
+
+\maketitle
+
+\section{Introduction}
+Refurbished Product (RFP) marketplaces have emerged as a cost-effective and sustainable alternative to purchasing new devices, offering consumers access to electronics, vehicles, and household appliances at low prices~\cite{sluijterman2024evaluate}. However, pricing refurbished products remains challenging due to substantial uncertainty arising from heterogeneous product conditions, incomplete refurbishment histories, and noisy or ambiguous multimodal information, such as product images and textual descriptions~\cite{lai2021exploring}. Unlike new products with standardized specifications, refurbished items often exhibit large variations in repair quality and remaining lifespan, making accurate and reliable pricing uncertain~\cite{fathalla2020deep, han2021price}.
+
+\begin{figure}
+ \centering
+ \IfFileExists{figure1_motivation.pdf}{\includegraphics[width=0.92\linewidth]{figure1_motivation.pdf}}{\includegraphics[width=0.92\linewidth]{Aaai26img13.pdf}}
+ \caption{Illustration demonstrating how calibrated asking-price intervals establish mutual trust compared with point-based prediction.}
+ \label{master}
+\end{figure}
+
+Such uncertainties impose a direct cost on both parties in a transaction. \textbf{A buyer who cannot judge whether a quoted asking price is fair suspects overpricing, while a seller cannot easily defend a fair asking price.} Throughout this work, we explicitly define the prediction target as the \emph{seller-listed asking resale price} rather than settled transaction value or intrinsic fair-market value; accordingly, a calibrated 95\% prediction interval bounds plausible marketplace asking prices for comparable refurbished listings, mitigating mutual distrust.
+
+Refurbishment extends device lifetimes and reduces e-waste, provided buyers trust the listed prices enough to transact. A point predictor offers no reliability measure, whereas a 95\%-confidence price range gives both parties a quantifiable basis for negotiation. From a multi-agent systems perspective, decentralized refurbished marketplaces function as negotiation environments where bounded-rational buyer agents, heterogeneous seller agents, and automated pricing assistants interact under asymmetric condition information; calibrated intervals provide a shared trust signal that aligns pricing beliefs and reduces transaction friction.
+
+Existing automated pricing models~\cite{bergmann2025machine, jin2021price, sluijterman2024evaluate} predominantly output point estimates that hide uncertainty under data sparsity, outliers, or condition variance. In contrast, \textbf{interval-based prediction} explicitly communicates predictive risk to buyers, sellers, and platform agents (Figure~\ref{master}). Motivated by this, we develop \textbf{RefurbTrust}, making four contributions:
+
+\begin{itemize}
+ \item [(i)] \textbf{Audited Multimodal RFP Dataset:} We curate \textbf{4,635 verified RFP pairs} (audited from 5,605 raw scraped records) across \textbf{12 categories}, pairing an image, description, and listed asking price to support category-aware calibration.
+
+ \item [(ii)] \textbf{Token-Level Cross-Attention Fusion:} An 8-head bidirectional cross-attention module aligns $49$ spatially pooled ($16\times 16 \to 7\times 7$) CLIP ViT-L/14 visual patches with $32$ masked word tokens, outperforming unimodal, point conformal, concatenation conformal, and homogeneous 5-MLP ensembles.
+
+ \item [(iii)] \textbf{Bound-Ordered Tube Loss \& Ensemble-First Conformalization:} Positive Softplus ordering in category-standardized log-price space estimates both bounds in a single objective \cite{anand2026tube}, followed by ensemble-mean-first split-conformal calibration \cite{vovk2005algorithmic,angelopoulos2021gentle} on strictly disjoint $60:10:15:15$ splits plus normalized epistemic spread $\sigma_{model}$ \cite{lakshminarayanan2017simple}.
+
+ \item [(iv)] \textbf{Comprehensive 12-Category Evaluation:} Across multimodal, unimodal, 5-split, and price-tier/noise stress tests using PICP, NMPIW, CWC \cite{khosravi2011lube}, and IS \cite{winkler1972decision}, RefurbTrust is the only multimodal method achieving $\ge 95\%$ coverage on all $12/12$ categories (mean PICP $= 0.9823$, mean CWC $= 1.0172$), while characterizing width-versus-IS trade-offs against matched ($1\times$) CQR \cite{romano2019conformalized}.
+\end{itemize}
+
+ 
+
+\section{Related Work}
+\label{related}
+
+\subsubsection*{Price Prediction for RFP}
+Price prediction for second-hand and RFPs has received increasing attention due to uncertainties arising from variable product conditions, incomplete seller information, and dynamic market behavior. Early deep learning approaches focused on end-to-end price prediction for second-hand items using visual cues~\cite{fathalla2020deep}. This line of work was extended through price suggestion systems for online second-hand marketplaces, which incorporated historical transaction data~\cite{han2021price}.
+
+More recent studies adopted multimodal learning to better capture heterogeneous information in product listings, showing that combining textual and visual features yields superior performance compared to unimodal models~\cite{han2020price}.
+Beyond second-hand markets, price prediction has also been explored in broader e-commerce and used-car domains, where learning models address challenges such as price dispersion and heteroscedasticity~\cite{jiang2024effective,hankar2022used}. However, existing methods focus on point estimation and do not explicitly model predictive uncertainty, limiting utility for real-world RFP pricing.
+
+\subsubsection*{Multimodal Price Prediction and Feature Fusion}
+Several works integrate visual, textual, and categorical features within unified deep learning frameworks, demonstrating that multimodal fusion consistently outperforms unimodal models~\cite{redwan2025multimodal}. Generic multimodal pricing approaches further confirm the effectiveness of combining image and text representations for regression-based pricing, while adaptive multimodal models have also proven effective in related pricing domains~\cite{zehtab2023multimodal}. Models trained to align visual and textual representations with natural-language supervision exhibit strong transferability across downstream tasks~\cite{radford2021learning}. 
+
+\subsubsection*{Uncertainty-Aware Multimodal Regression and Prediction Intervals}
+Prior uncertainty quantification research spans evidential regression, ensembled prediction-interval optimization, and distribution-free conformal calibration. Direct neural interval optimization with deep ensembles was pioneered by \citet{pearce2018high}, predating Tube Loss~\cite{anand2026tube}. In multimodal settings, \citet{ma2021trustworthy} estimate uncertainty via mixtures of Normal-Inverse Gamma distributions, while \citet{bose2024conformal} study conformal prediction for multimodal regression. For skewed or conditional distributions, \citet{sesia2021conformal} propose conformal histogram regression, and \citet{rossellini2024integrating} integrate epistemic uncertainty directly into conformalized quantile regression (CQR)~\cite{romano2019conformalized}. Rather than claiming a new conformal or ensembled interval primitive in isolation, \textbf{RefurbTrust} contributes an integrated multimodal asking-price system and audited 12-category benchmark uniting token-level CLIP cross-attention, ordered log-space Tube Loss, ensemble epistemic spread, and ensemble-first split-conformal guarantees.
+
+\section{Dataset and Exploratory Analysis}
+\label{data1}
+
+\subsection{Dataset Description} We compile an audited multimodal dataset of RFP listings from online marketplaces, pairing each listing's \textbf{product image}, \textbf{textual description}, and listed asking resale price (Figure~\ref{fig:qualitative_examples}). Strict quality auditing (removing $600$ missing image folders, $214$ invalid placeholder prices, $150$ duplicates, and $6$ corrupt/SVG files from $5{,}605$ raw scraped records) yields \textbf{4,635 verified RFP pairs} across \textbf{12 categories}, with the sparse standalone \textit{Games} subset ($12$ raw listings) merged into \textit{Games \& Entertainment} ($488$ verified pairs) so every category satisfies $n_{\text{cal}} \ge 28$ for finite-sample 95\% calibration. Natural marketplace imbalance spans from laptops ($781$) and mobiles ($583$) down to cars ($203$) and cycles ($189$), making category-wise calibration essential.
+
+\begin{table*}[t]
+\centering
+\footnotesize
+\caption{Statistics of the collected refurbished product dataset (clean verified pairs; all prices in INR). Columns report per-category Median price and exact $60:10:15:15$ splits.}
+\label{tab:dataset_statistics}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lccccc|c|c}
+\toprule
+\textbf{Category} & \textbf{Samples} & \textbf{Min Price} & \textbf{Max Price} & \textbf{Mean Price} & \textbf{Median (INR)} & \textbf{Split (Tr/Va/Cal/Te)} & \textbf{Status / Audit Note} \\
+\midrule
+Bikes & 269 & 12K & 650K & 107.8K & 80.0K & 161 / 27 / 40 / 41 & 324 missing img, 15 dup. \\
+Books & 286 & 39 & 10K & 1,327 & 600 & 172 / 29 / 43 / 42 & 15 invalid, 1 corrupt img \\
+Cars & 203 & 89K & 11,950K & 1,104K & 640K & 122 / 20 / 30 / 31 & 235 missing img, 3 invalid \\
+Cycle & 189 & 500 & 150K & 8,482 & 4,200 & 113 / 19 / 28 / 29 & 2 invalid/corrupt \\
+Flat & 326 & 650K & 150,000K & 8,195K & 6,000K & 196 / 33 / 49 / 48 & 11 invalid/corrupt \\
+Fridges & 398 & 1.5K & 100K & 12.1K & 7,950 & 239 / 40 / 60 / 59 & 102 missing/corrupt/dup. \\
+Game Ent. & 488 & 200 & 100K & 16.8K & 10.8K & 293 / 49 / 73 / 73 & Includes 12 raw Games \\
+Laptop & 781 & 3K & 250K & 30.7K & 22.0K & 469 / 78 / 117 / 117 & 54 invalid/dup. \\
+Mobiles & 583 & 500 & 138K & 27.6K & 18.2K & 350 / 58 / 87 / 88 & 72 invalid/missing img \\
+Printer & 246 & 500 & 97K & 13.3K & 7,500 & 148 / 25 / 37 / 36 & 17 missing/invalid \\
+TV & 432 & 1K & 200K & 15.9K & 9,500 & 259 / 43 / 65 / 65 & 48 invalid/corrupt \\
+WM & 434 & 1.5K & 60K & 8,649 & 6,700 & 260 / 43 / 65 / 66 & 39 missing/invalid \\
+\midrule
+\textbf{Total} & \textbf{4,635 (12)} & -- & -- & -- & -- & \textbf{2,782 / 464 / 694 / 695} & Audited from 5,605 raw \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}
+
+\subsection{Statistical Characteristics and Log-Price Transformation}
+Raw asking prices exhibit severe right skewness and cross-category scale disparity, spanning from INR~$39$ (Books) to INR~$150{,}000\text{K}$ (Flat) in Table~\ref{tab:dataset_statistics}, with high standard deviations relative to medians across electronics and vehicles due to heterogeneous condition and brand specifications. Transforming prices to $\log(y)$ (Table~\ref{tab:price_stats_log}, reporting true empirical sample means $\frac{1}{N_c}\sum_i \log(y_i)$ and standard deviations) compresses extreme tails into consistent log-standard deviations ($0.57$--$1.42$), stabilizing neural interval optimization. Because pricing dynamics and dispersion differ markedly across domains, RefurbTrust trains separate models independently per category to avoid scale dominance by high-value assets and sharpen local calibration.
+
+\begin{table}[h]
+\centering
+\caption{Empirical raw mean price and true sample mean/std.\ dev.\ of $\log(y)$ across all 12 verified categories.}
+\label{tab:price_stats_log}
+\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lccc}
+\toprule
+\textbf{Category} & \textbf{Mean Price (INR)} & \textbf{Mean $\log(y)$} & \textbf{Std.\ Dev.\ $\log(y)$} \\
+\midrule
+Bikes & 107,792 & 11.29 & 0.80 \\
+Books & 1,327 & 6.47 & 1.22 \\
+Cars & 1,104,141 & 13.47 & 0.88 \\
+Cycle & 8,482 & 8.47 & 0.97 \\
+Flat & 8,195,389 & 15.62 & 0.72 \\
+Fridges & 12,102 & 9.10 & 0.72 \\
+Game Ent. & 16,818 & 8.99 & 1.42 \\
+Laptop & 30,662 & 10.01 & 0.79 \\
+Mobiles & 27,580 & 9.78 & 1.00 \\
+Printer & 13,284 & 8.89 & 1.12 \\
+TV & 15,903 & 9.10 & 1.02 \\
+WM & 8,649 & 8.89 & 0.57 \\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+\section{Methodology}
+\label{meth}
+Each RFP listing in our framework (\textbf{RefurbTrust}) is represented as a triplet
+$(x_i^{img}, x_i^{txt}, y_i)$, $i=1,2,\dots,N$, consisting of the image, the
+seller-written description, and the ground-truth listed asking resale price
+$y_i \in \mathbb{R}^+$. Within each category $c$, we standardize log-transformed prices using training-split statistics $(\hat{\mu}_c, \hat{\sigma}_c)$ via $z_i = (\log y_i - \hat{\mu}_c)/\hat{\sigma}_c$. The task is to learn a pair of functions
+$(\mu_1, \mu_2)$ whose post-calibrated INR interval $[\hat{y}_i^l, \hat{y}_i^u]$ with $\hat{y}_i^l \le \hat{y}_i^u$ contains
+$y_i$ with $95\%$ confidence. Coverage alone is not sufficient, however,
+as it can be trivially achieved by widening the interval. The objective
+is therefore to find the narrowest interval satisfying the target calibration requirement.
+The overall \textbf{RefurbTrust} pipeline is well illustrated in Figure~\ref{fig:architecture}. We systematically describe its components as follows.
+
+\paragraph{Multimodal~Token-Level Cross-Attention Fusion.} We employ CLIP ViT-L/14 as a frozen multimodal backbone, chosen for the
+strong vision--language alignment. It learns from large-scale image--text
+pairs, which suits the heterogeneous and noisy nature of RFP.
+
+Rather than discarding fine-grained spatial and lexical structure, we extract the $16\times 16 = 256$ spatial patch tokens from CLIP ViT-L/14's penultimate visual grid (projected to $768$-D and reshaped to $16\times 16$), apply $7\times 7$ adaptive average pooling to obtain $L_v = 49$ regional visual tokens $V_i \in \mathbb{R}^{49 \times 768}$, and extract $L_t = 32$ text word tokens $T_i \in \mathbb{R}^{32 \times 768}$ accompanied by a binary padding mask $M_i \in \{0,1\}^{32}$, alongside $L_2$-normalized global embeddings $\mathbf{e}_i = [\mathbf{e}_i^{img} \,\|\, \mathbf{e}_i^{txt}] \in \mathbb{R}^{1536}$ for the MLP ensemble heads.
+Freezing encoders stabilizes multimodal alignment and limits
+overfitting, particularly for categories with few samples.
+
+\begin{figure*}[t]
+ \centering
+ \IfFileExists{figure2_architecture.pdf}{\includegraphics[width=0.92\linewidth]{figure2_architecture.pdf}}{\includegraphics[width=0.92\linewidth]{aaai1img1e.pdf}}
+ \caption{\textbf{RefurbTrust} multi-token cross-attention and ensemble-first split-conformal pipeline ($7\times 7$ pooled $49\times 768$ visual patches, $32\times 768$ word tokens, Softplus-ordered bounds, $60:10:15:15$ split, and ensemble-mean-first conformal calibration).}
+ \label{fig:architecture}
+\end{figure*}
+
+To enable genuine query-dependent cross-modal alignment over token sequences rather than length-one vectors, we first apply layer normalization $\tilde{V}_i = \mathrm{LN}_v(V_i)$ and $\tilde{T}_i = \mathrm{LN}_t(T_i)$ and compute $8$-head ($d_k = 96$) bidirectional cross-attention with dropout ($p=0.2$):
+\begin{equation}\small
+A^{img \to txt}_{i} = \operatorname{MHA}_{v \to t}\!\left(\tilde{V}_i,\, \tilde{T}_i,\, \tilde{T}_i;\, M_i\right) \in \mathbb{R}^{49 \times 768},
+\label{eq:attn1}
+\end{equation}
+\begin{equation}\small
+A^{txt \to img}_{i} = \operatorname{MHA}_{t \to v}\!\left(\tilde{T}_i,\, \tilde{V}_i,\, \tilde{V}_i\right) \in \mathbb{R}^{32 \times 768},
+\label{eq:attn2}
+\end{equation}
+where $\operatorname{MHA}_{v \to t}$ masks padded text tokens ($M_{i,t}=0$ assigned $-\infty$ pre-softmax). Residual connections add each cross-attended sequence back to its normalized source tokens, followed by projection blocks ($\mathrm{Linear}(768 \to 512) + \mathrm{LayerNorm} + \mathrm{GELU}$), spatial averaging over the $49$ patches ($\mathbf{p}_i^v = \frac{1}{49}\sum_{v=1}^{49}\mathbf{z}_{i,v}^v$), and masked mean pooling over active word tokens ($\mathbf{p}_i^t = \frac{\sum_{t=1}^{32} M_{i,t} \mathbf{z}_{i,t}^t}{\max(1,\sum_{t=1}^{32} M_{i,t})}$). Concatenating $\mathbf{p}_i^v$ and $\mathbf{p}_i^t$ into $\mathbb{R}^{1024}$ and projecting through a fusion MLP ($1024 \to 512 \to 128$ with LayerNorm, GELU, and Dropout) produces the fused multimodal representation
+\begin{equation}
+h_i^{attn} = \text{FFN}_{\text{fus}}\big(\left[\mathbf{p}_i^v \,\|\, \mathbf{p}_i^t\right]\big) \in \mathbb{R}^{128}.
+\label{eq:fusion}
+\end{equation}
+
+\paragraph{Bound-Ordered Tube Loss uncertainty framework.}
+Each prediction head produces strictly ordered lower and upper log-standardized bounds
+$\tilde{\mu}_1^j(x_i) = b_i^j$ and $\tilde{\mu}_2^j(x_i) = b_i^j + \operatorname{Softplus}(w_i^j) + 10^{-4}$ from two linear output heads ($b_i^j, w_i^j \in \mathbb{R}$), guaranteeing $\tilde{\mu}_1^j < \tilde{\mu}_2^j$ and preventing quantile crossing prior to conformal scoring. The network is trained by back-propagating the Tube loss \cite{anand2026tube} error on $z_i = (\log y_i - \hat{\mu}_c)/\hat{\sigma}_c$ with $1-\alpha =0.95$, that is given by
+\begin{eqnarray}
+L(\theta_j) = \frac{1}{N}\sum_{i=1}^{N}
+L^{r}_{1-\alpha}\big(z_i-\tilde{\mu}_1^j(x_i),\, z_i-\tilde{\mu}_2^j(x_i)\big) \nonumber \\
++ \frac{\delta}{N}\sum_{i=1}^{N}
+\big(\tilde{\mu}_2^j(x_i) - \tilde{\mu}_1^j(x_i)\big)
+\label{eq:tube_total}
+\end{eqnarray}
+where \begin{equation}\small
+L^r_{1-\alpha}(u_1, u_2) =
+\begin{cases}
+(1-\alpha)\,u_2 & u_2 > 0, \\
+-\alpha\,u_2 & u_2 \le 0,\ u_1 \ge 0,\ r u_2 + (1-r)u_1 \ge 0, \\
+\alpha\,u_1 & u_2 \le 0,\ u_1 \ge 0,\ r u_2 + (1-r)u_1 < 0, \\
+-(1-\alpha)\,u_1 & u_1 < 0.
+\end{cases}
+\label{eq:tubeloss}
+\end{equation}
+The Tube Loss in \eqref{eq:tube_total} involves two parameters: the shift parameter $r = 0.5$ and the width penalty $\delta$. To eliminate validation-to-calibration label leakage and ensure uniform training across all 12 categories (including small categories such as Cycle), we fix $\delta = 0.00$ and $r = 0.5$ across all runs over a fixed $15$-epoch schedule: the $10\%$ validation split $\mathcal{D}_{val}$ is held out strictly independently to verify this fixed hyperparameter regime without epoch-by-epoch early stopping or any exposure to the $15\%$ conformal calibration split $\mathcal{D}_{cal}$ (preliminary validation runs with $\delta > 0$ degraded small-sample categories).
+
+ Adopting the Tube Loss in \textbf{RefurbTrust} differs from pinball quantile regression by optimizing both ordered bounds jointly inside a single unified loss rather than training separate quantile objectives. To ensure a fair, controlled comparison, our CQR baseline employs the \emph{exact same} shared five-head neural architecture with dual Softplus-ordered outputs ($1\times$ parameter parity), changing only the training objective from Tube Loss \eqref{eq:tube_total} to summed pinball losses at quantiles $\alpha/2$ and $1-\alpha/2$.
+
+\paragraph{Ensemble-First Post-Hoc Split-Conformal Calibration.}
+Both quantile and Tube Loss objectives provide only asymptotic coverage guarantees. To obtain distribution-free finite-sample coverage guarantees, we combine a five-member deep ensemble ($4$ pooled-feature MLPs initialized with seeds $42$--$45$ on $\mathbf{e}_i \in \mathbb{R}^{1536}$ plus $1$ token-level cross-attention head with seed $46$ on $(V_i, T_i, M_i)$) and enforce ensemble averaging \emph{strictly before} conformalization. Each head $j \in \{1,\dots,M\}$ ($M=5$) maps its log-standardized predictions back to INR space via $\hat{y}_{k,i}^{(j)} = \exp\big(\tilde{\mu}_k^j(x_i)\hat{\sigma}_c + \hat{\mu}_c\big)$ ($k \in \{1,2\}$). The raw ensemble interval bounds are averaged first:
+\begin{equation}
+\bar{y}_k(x) = \frac{1}{M}\sum_{j=1}^{M} \hat{y}_k^{(j)}(x), \qquad k \in \{1, 2\}.
+\label{eq:ensemble_mean}
+\end{equation}
+Next, using a strictly untouched, exchangeable calibration split $\mathcal{D}_{cal} = \{(x_k, y_k)\}_{k=1}^{n}$ ($n \ge 28$ for all 12 categories, guaranteeing $\lceil (1-\alpha)(n+1) \rceil \le n$), we compute a single ensemble-level non-conformity score \cite{vovk2005algorithmic,romano2019conformalized}:
+\begin{equation}
+E_k = \max\big(\bar{y}_1(x_k) - y_k,\; y_k - \bar{y}_2(x_k)\big),
+\label{eq:conformity}
+\end{equation}
+and extract the finite-sample conformal quantile:
+\begin{equation}
+\hat{Q}_{ens} = \operatorname{Quantile}\!\left(\{E_k\}_{k=1}^{n};\;
+\frac{\lceil (1-\alpha)(n+1) \rceil}{n}\right).
+\label{eq:conformal_quantile}
+\end{equation}
+At test time, the final calibrated prediction interval is formed via a single additive adjustment with a non-negativity price floor:
+\begin{equation}
+\big[\hat{y}^l(x),\ \hat{y}^u(x)\big] =
+\big[\max\big(0,\, \bar{y}_1(x) - \hat{Q}_{ens}\big),\ \ \bar{y}_2(x) + \hat{Q}_{ens}\big],
+\label{eq:cqr_interval}
+\end{equation}
+guaranteeing marginal finite-sample coverage $\mathbb{P}(y_{test} \in [\hat{y}^l, \hat{y}^u]) \ge 1-\alpha$ under exchangeability.
+
+\paragraph{Normalized Epistemic Uncertainty Quantification.}
+Following \cite{lakshminarayanan2017simple}, we decouple \emph{epistemic} uncertainty from the calibrated interval by measuring inter-member disagreement across the $M=5$ structurally heterogeneous heads over $T$ test points. To ensure direct comparability across categories of varying test size $T$, we compute the sample-averaged epistemic standard deviation in INR:
+\begin{equation}\small
+\sigma_{model} = \frac{1}{T}\sum_{i=1}^{T}
+\sqrt{\frac{1}{2}\Big(\operatorname{Var}_j\big(\hat{y}_{1,i}^{(j)}\big) + \operatorname{Var}_j\big(\hat{y}_{2,i}^{(j)}\big)\Big)},
+\label{eq:epistemic}
+\end{equation}
+where $\operatorname{Var}_j(\cdot)$ uses Bessel correction $\frac{1}{M-1}$, making $\sigma_{model}$ directly comparable across categories of different test sizes $T$.
+
+\begin{table*}[h]
+\centering
+\scriptsize
+\caption{Uncertainty estimation performance for multimodal (Image+Text), Text-only, and Image-only models using Tube Loss + Conformal (TL+CR) and parameter-matched Conformal Quantile Regression (CQR). Normalized Prediction Interval Mean Width (NMPIW) is dimensionless; CWC and Interval Score (IS, in INR) alongside exact test coverage fractions (Cov = $N_{\text{cov}}/N_{\text{test}}$) are reported. Abbreviations: WM = Washing Machine; TV = Television; Game Ent. = Game Entertainment.}
+\label{tab:interval_comparison}
+\setlength{\tabcolsep}{2.5pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{|l|l|c|c|c|c|c|c|c|c|c|c|c|c|c|}
+\hline
+\textbf{Category} & \textbf{Method} &
+\multicolumn{5}{c|}{\textbf{(a) Multimodal (Image + Text)}} &
+\multicolumn{4}{c|}{\textbf{(b) Text-only}} &
+\multicolumn{4}{c|}{\textbf{(c) Image-only}} \\
+\cline{3-15}
+& &
+\textbf{Cov} & PICP & NMPIW & \textbf{CWC} & IS &
+\textbf{Cov} & PICP & NMPIW & IS &
+\textbf{Cov} & PICP & NMPIW & IS \\
+\hline
+\textbf{Bikes} & TL+CR & 40/41 & 0.9756 & 0.7024 & 0.7024 & 236,159 & 41/41 & 1.0000 & 1.0003 & 316,102 & 41/41 & 1.0000 & 0.8029 & 253,726 \\
+ & CQR & 40/41 & 0.9756 & 0.9525 & 0.9525 & 324,778 & 41/41 & 1.0000 & 1.1249 & 355,455 & 41/41 & 1.0000 & 0.9221 & 291,378 \\
+\hline
+\textbf{Books} & TL+CR & 42/42 & 1.0000 & 1.0651 & 1.0651 & 10,385 & 42/42 & 1.0000 & 1.0155 & 9,901 & 42/42 & 1.0000 & 1.1546 & 11,257 \\
+ & CQR & 42/42 & 1.0000 & 1.1538 & 1.1538 & 11,250 & 42/42 & 1.0000 & 1.1678 & 11,386 & 42/42 & 1.0000 & 1.1337 & 11,054 \\
+\hline
+\textbf{Cars} & TL+CR & 31/31 & 1.0000 & 1.4929 & 1.4929 & 5,725,255 & 31/31 & 1.0000 & 2.0548 & 7,880,106 & 31/31 & 1.0000 & 1.5634 & 5,995,474 \\
+ & CQR & 31/31 & 1.0000 & 0.8803 & 0.8803 & 3,375,809 & 31/31 & 1.0000 & 0.8245 & 3,161,772 & 31/31 & 1.0000 & 1.2664 & 4,856,498 \\
+\hline
+\textbf{Cycle} & TL+CR & 28/29 & 0.9655 & 1.3551 & 1.3551 & 60,175 & 28/29 & 0.9655 & 0.8298 & 47,110 & 26/29 & 0.8966 & 1.0149 & 47,127 \\
+ & CQR & 27/29 & 0.9310 & 0.5398 & 3.1211 & 50,334 & 27/29 & 0.9310 & 0.8219 & 45,854 & 27/29 & 0.9310 & 0.5152 & 61,420 \\
+\hline
+\textbf{Flat} & TL+CR & 47/48 & 0.9792 & 1.4754 & 1.4754 & 43,064,036 & 47/48 & 0.9792 & 2.5298 & 73,914,472 & 45/48 & 0.9375 & 1.0096 & 29,836,496 \\
+ & CQR & 45/48 & 0.9375 & 0.6088 & 2.4770 & 26,703,888 & 47/48 & 0.9792 & 0.6718 & 33,174,216 & 45/48 & 0.9375 & 0.7429 & 28,878,374 \\
+\hline
+\textbf{Fridges} & TL+CR & 59/59 & 1.0000 & 0.9822 & 0.9822 & 46,164 & 59/59 & 1.0000 & 1.1497 & 54,038 & 59/59 & 1.0000 & 0.9639 & 45,306 \\
+ & CQR & 58/59 & 0.9831 & 0.6237 & 0.6237 & 39,666 & 58/59 & 0.9831 & 0.7490 & 43,311 & 58/59 & 0.9831 & 0.5870 & 33,951 \\
+\hline
+\textbf{Game Ent.} & TL+CR & 70/73 & 0.9589 & 0.6238 & 0.6238 & 52,193 & 69/73 & 0.9452 & 0.6702 & 57,074 & 73/73 & 1.0000 & 1.0802 & 76,804 \\
+ & CQR & 72/73 & 0.9863 & 0.9310 & 0.9310 & 70,341 & 72/73 & 0.9863 & 0.7248 & 56,229 & 72/73 & 0.9863 & 0.8511 & 63,671 \\
+\hline
+\textbf{Laptop} & TL+CR & 113/117 & 0.9658 & 0.4419 & 0.4419 & 129,980 & 115/117 & 0.9829 & 0.5106 & 138,544 & 112/117 & 0.9573 & 0.5124 & 154,628 \\
+ & CQR & 113/117 & 0.9658 & 0.4029 & 0.4029 & 125,892 & 115/117 & 0.9829 & 0.4538 & 130,659 & 115/117 & 0.9829 & 0.5138 & 143,653 \\
+\hline
+\textbf{Mobiles} & TL+CR & 87/88 & 0.9886 & 0.7252 & 0.7252 & 67,116 & 84/88 & 0.9545 & 0.6960 & 75,435 & 87/88 & 0.9886 & 1.1266 & 106,009 \\
+ & CQR & 82/88 & 0.9318 & 0.6363 & 3.1183 & 69,018 & 86/88 & 0.9773 & 0.7419 & 78,485 & 86/88 & 0.9773 & 1.1583 & 117,036 \\
+\hline
+\textbf{Printer} & TL+CR & 36/36 & 1.0000 & 1.3364 & 1.3364 & 85,797 & 36/36 & 1.0000 & 1.5198 & 97,568 & 35/36 & 0.9722 & 1.1468 & 74,583 \\
+ & CQR & 36/36 & 1.0000 & 1.2877 & 1.2877 & 82,668 & 36/36 & 1.0000 & 1.5071 & 96,755 & 36/36 & 1.0000 & 0.9611 & 61,703 \\
+\hline
+\textbf{TV} & TL+CR & 63/65 & 0.9692 & 1.2444 & 1.2444 & 90,980 & 65/65 & 1.0000 & 1.6675 & 115,057 & 65/65 & 1.0000 & 1.3150 & 90,735 \\
+ & CQR & 64/65 & 0.9846 & 1.1786 & 1.1786 & 87,534 & 64/65 & 0.9846 & 1.2455 & 97,248 & 64/65 & 0.9846 & 0.9064 & 70,858 \\
+\hline
+\textbf{WM} & TL+CR & 65/66 & 0.9848 & 0.7610 & 0.7610 & 29,899 & 64/66 & 0.9697 & 0.7697 & 30,339 & 65/66 & 0.9848 & 0.9037 & 31,249 \\
+ & CQR & 66/66 & 1.0000 & 0.9702 & 0.9702 & 32,018 & 65/66 & 0.9848 & 0.9165 & 33,083 & 66/66 & 1.0000 & 1.0842 & 35,779 \\
+\hline
+\textbf{Mean ($\ge$0.95)} & \textbf{TL+CR} & \textbf{681/695} & \textbf{0.9823 (12/12)} & 1.0172 & \textbf{1.0172} & 4,133,178 & 681/695 & 0.9831 (11/12) & 1.2011 & 6,894,645 & 681/695 & 0.9781 (10/12) & 1.0495 & 3,060,283 \\
+ & \textbf{CQR} & 676/695 & 0.9746 (9/12) & \textbf{0.8471} & 1.4248 & \textbf{2,581,100} & \textbf{684/695} & \textbf{0.9841} (11/12) & \textbf{0.9125} & \textbf{3,107,038} & \textbf{683/695} & \textbf{0.9819} (10/12) & \textbf{0.8868} & \textbf{2,885,448} \\
+\hline
+\end{tabular}%
+}
+\end{table*}
+
+ 
+
+\section{Experimental Results}
+\label{exp}
+We empirically verify \textbf{RefurbTrust}'s ability to obtain the relevant and actionable price interval with 95\% confidence for trustworthy refurbished marketing. We also justify the use of the \textbf{Multimodal cross attention fusion} and \textbf{Tube uncertainty framework} in \textbf{RefurbTrust} by performing multiple ablation studies.
+
+\subsection{Data Splitting Strategy} We split the collected dataset into strictly disjoint training, validation, conformal calibration, and test partitions using a $60:10:15:15$ stratified ratio for each product category (yielding $2{,}782 / 464 / 694 / 695$ total samples, with every calibration split $\mathcal{D}_{cal}$ satisfying $n \ge 28$ so $\lceil 0.95(n+1) \rceil \le n$ always holds cleanly; $\mathcal{D}_{val}$ verifies fixed hyperparameters without epoch-wise checkpoint selection or overlap with $\mathcal{D}_{cal}$).
+
+\subsection{Evaluation Metrics} We evaluate intervals with four standard metrics:
+\textbf{PICP} $= \frac{1}{T}\sum_{i=1}^{T}\mathbb{I}(\hat{y}_i^l \le y_i \le \hat{y}_i^u)$ checks empirical coverage against the target $1-\alpha = 0.95$.
+\textbf{NMPIW} $= \frac{\mathrm{MPIW}}{y_{\max} - y_{\min}}$, where $\mathrm{MPIW} = \frac{1}{T}\sum_{i=1}^{T}(\hat{y}_i^u - \hat{y}_i^l)$ and $y_{\max}, y_{\min}$ are test-split extremes, normalizes sharpness across categories.
+\textbf{CWC} (additive variant adapted from \cite{khosravi2011lube}) $= \mathrm{NMPIW} + \gamma \exp(-\eta(\mathrm{PICP} - (1-\alpha)))$ with $\gamma = \mathbb{I}[\mathrm{PICP} < 1-\alpha]$ and $\eta = 50$ applies an additive under-coverage penalty independent of small $\mathrm{NMPIW}$ (reducing to $\mathrm{NMPIW}$ when $\mathrm{PICP} \ge 0.95$; lower is better; standard multiplicative CWC yields the identical method ranking, $1.0172$ for RefurbTrust vs.\ $1.0677$--$2.9977$ across baselines).~\textbf{IS} (Interval Score) \cite{winkler1972decision} $= \frac{1}{T}\sum_{i=1}^{T}\big[(\hat{y}_i^u - \hat{y}_i^l) + \allowbreak \frac{2}{\alpha}(\hat{y}_i^l - y_i)\mathbb{I}(y_i < \hat{y}_i^l) + \allowbreak \frac{2}{\alpha}(y_i - \hat{y}_i^u)\mathbb{I}(y_i > \hat{y}_i^u)\big]$ jointly scores width and miss distance.
+
+\subsection{Implementation Details}
+We implement the framework using PyTorch. The CLIP-ViT-L/14 image and text encoders are used as frozen feature extractors to obtain spatial patch tokens $V_i \in \mathbb{R}^{49\times 768}$, masked word tokens $T_i \in \mathbb{R}^{32\times 768}$, and global pooled embeddings $\mathbf{e}_i \in \mathbb{R}^{1536}$, ensuring stable representation learning and reducing the risk of overfitting. All model parameters outside the CLIP backbone---namely the token-level cross-attention fusion module ($6{,}109{,}058$ parameters) and the four pooled MLP heads ($853{,}890$ parameters each)---are trained from scratch per category with AdamW ($15$ epochs per head, learning rate $10^{-3}$ / batch size $32$ for MLPs and $5\times 10^{-4}$ / batch size $16$ for cross-attention, weight decay $10^{-4}$) by back-propagating the Tube loss error (quantile loss for the parameter-matched CQR ablation, with $\delta = 0.00$ and $r = 0.5$). Dropout ($p=0.2$) and layer normalization are applied throughout the fusion and prediction-head layers to stabilize training and limit overfitting. Each product category is trained independently. For the primary (multimodal) configuration, this means 12 categories $\times$ 2 objectives $\times$ 5 heads $= 120$ neural networks trained in total; point-regression conformal ($853{,}761$ params) and pinball-trained concatenation conformal ($853{,}890$ params) use matched single-head MLPs, the 5-MLP ablation uses five $1536$-D MLPs, and each $12$-category unimodal ablation pairs four $768$-D MLPs with one self-attention head over $32$ text or $49$ patch tokens ($4{,}930{,}954$ params). Each head is initialized from a fixed seed (42--46) so that ensemble composition is identical and reproducible across categories. We further evaluate \textbf{RefurbTrust} across five independent stratified random splits (seeds 42--46) to verify stability.
+
+ 
+
+\subsection{Results and Discussion} Table~\ref{tab:interval_comparison} and Table~\ref{tab:baseline_comparison} report category-wise performance on the audited $12$-category dataset. In the multimodal setting, \textbf{RefurbTrust} attains PICP $\ge 0.95$ on every category ($12/12$, mean PICP $= 0.9823$, $681/695 = 97.99\%$) with the lowest mean CWC ($1.0172$) among all baselines while matched CQR ($1.4248$), homogeneous 5-MLP ($2.7637$), concatenation ($1.2211$), and point-regression conformal ($1.3202$) fall below $0.95$ on two or three categories. Across five random splits ($60$ runs total), RefurbTrust achieves $12/12$ category means $\ge 0.95$ and the highest run-level pass rate ($46/60$, mean PICP $= 0.9699$, mean CWC $= 3.80$ add / $2.21$ mult), outperforming matched CQR ($11/12$ category means due to Fridges $0.9322$ and $0.8136$ on seed $46$, $45/60$ runs, mean PICP $= 0.9659$, CWC $= 18.02$ add / $5.16$ mult) and avoiding extreme tail misses while concatenation achieves narrower 5-split Mean CWC ($2.11$ add / $1.50$ mult) at lower pass rate ($43/60$ runs). Note that single-split $\mathrm{PICP} = 1.0000$ on smaller categories ($n_{\text{test}} \in [31, 59]$) reflects finite-sample discrete quantile conservatism rather than overfitting: across all five splits in Table~\ref{tab:baseline_comparison}, zero of twelve categories stay at $1.0000$ ($0.9525$--$0.9917$).
+
+\begin{table*}[t]
+\centering
+\scriptsize
+\caption{\textbf{Baseline, Structural Ablation \& Multi-Split Robustness Comparison (Multimodal, $\alpha = 0.05$):} Comparison against Point-Reg + Conformal, Concat + Conformal, Matched ($1\times$) CQR, and 5-MLP Ensemble (No X-Attn), plus 5-Split Mean$\pm$Std PICP (CQR vs.\ RefurbTrust) across seeds 42--46. Single-split Mean IS (INR): Point Reg $2.91\text{M}$, Concat $2.88\text{M}$, CQR $2.58\text{M}$, 5-MLP $12.80\text{M}$, RefurbTrust $4.13\text{M}$. Overall 5-split ($60$-run) pass rate / NMPIW / CWC (add/mult) / IS: RefurbTrust $46/60$ ($1.15$, $3.80/2.21$, $5.87\text{M}$), CQR $45/60$ ($0.93$, $18.02/5.16$, $5.34\text{M}$), Concat $43/60$ ($0.97$, $2.11/1.50$, $5.75\text{M}$). Bold indicates PICP $< 0.95$.}
+\label{tab:baseline_comparison}
+\setlength{\tabcolsep}{1.9pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{l|ccc|ccc|ccc|ccc|ccc|cc}
+\toprule
+\textbf{Category} &
+\multicolumn{3}{c|}{\textbf{Point Reg + Conformal}} &
+\multicolumn{3}{c|}{\textbf{Concatenation + Conformal}} &
+\multicolumn{3}{c|}{\textbf{CQR (Matched Backbone)}} &
+\multicolumn{3}{c|}{\textbf{5-MLP Ensemble (No X-Attn)}} &
+\multicolumn{3}{c|}{\textbf{RefurbTrust (Proposed)}} &
+\multicolumn{2}{c}{\textbf{5-Split PICP}} \\
+& PICP & NMPIW & CWC & PICP & NMPIW & CWC & PICP & NMPIW & CWC & PICP & NMPIW & CWC & PICP & NMPIW & CWC & \textbf{CQR} & \textbf{RefurbTrust} \\
+\midrule
+\textbf{Bikes} & 1.0000 & 1.1230 & 1.1230 & 1.0000 & 0.6711 & 0.6711 & 0.9756 & 0.9525 & 0.9525 & 0.9756 & 1.9818 & 1.9818 & 0.9756 & 0.7024 & 0.7024 & 0.9610$\pm$.033 & 0.9659$\pm$.028 \\
+\textbf{Books} & 1.0000 & 1.0828 & 1.0828 & 1.0000 & 1.1659 & 1.1659 & 1.0000 & 1.1538 & 1.1538 & 1.0000 & 1.1206 & 1.1206 & 1.0000 & 1.0651 & 1.0651 & 0.9619$\pm$.049 & 0.9667$\pm$.040 \\
+\textbf{Cars} & 1.0000 & 1.7362 & 1.7362 & 1.0000 & 1.4784 & 1.4784 & 1.0000 & 0.8803 & 0.8803 & 1.0000 & 1.1131 & 1.1131 & 1.0000 & 1.4929 & 1.4929 & 0.9677$\pm$.040 & 0.9806$\pm$.018 \\
+\textbf{Cycle} & 0.9310 & 0.5646 & \textbf{3.1458} & 0.9310 & 0.5726 & \textbf{3.1539} & 0.9310 & 0.5398 & \textbf{3.1211} & 0.8966 & 1.2459 & \textbf{15.7208} & 0.9655 & 1.3551 & 1.3551 & 0.9517$\pm$.046 & 0.9655$\pm$.049 \\
+\textbf{Flat} & 0.9792 & 0.7216 & 0.7216 & 0.9375 & 0.6054 & \textbf{2.4737} & 0.9375 & 0.6088 & \textbf{2.4770} & 0.9792 & 5.0754 & 5.0754 & 0.9792 & 1.4754 & 1.4754 & 1.0000$\pm$.000 & 0.9917$\pm$.019 \\
+\textbf{Fridges} & 0.9492 & 0.5125 & \textbf{1.5558} & 0.9831 & 0.5892 & 0.5892 & 0.9831 & 0.6237 & 0.6237 & 0.9831 & 0.6527 & 0.6527 & 1.0000 & 0.9822 & 0.9822 & \textbf{0.9322}$\pm$.077 & 0.9525$\pm$.057 \\
+\textbf{Game Ent.} & 1.0000 & 0.8029 & 0.8029 & 0.9726 & 0.7302 & 0.7302 & 0.9863 & 0.9310 & 0.9310 & 0.9863 & 0.7418 & 0.7418 & 0.9589 & 0.6238 & 0.6238 & 0.9589$\pm$.034 & 0.9616$\pm$.018 \\
+\textbf{Laptop} & 0.9658 & 0.5534 & 0.5534 & 0.9829 & 0.4136 & 0.4136 & 0.9658 & 0.4029 & 0.4029 & 0.9658 & 0.4749 & 0.4749 & 0.9658 & 0.4419 & 0.4419 & 0.9521$\pm$.021 & 0.9590$\pm$.024 \\
+\textbf{Mobiles} & 1.0000 & 0.8552 & 0.8552 & 0.9659 & 1.0315 & 1.0315 & 0.9318 & 0.6363 & \textbf{3.1183} & 0.9318 & 0.6976 & \textbf{3.1796} & 0.9886 & 0.7252 & 0.7252 & 0.9614$\pm$.032 & 0.9545$\pm$.045 \\
+\textbf{Printer} & 1.0000 & 1.4351 & 1.4351 & 1.0000 & 1.0955 & 1.0955 & 1.0000 & 1.2877 & 1.2877 & 1.0000 & 1.0905 & 1.0905 & 1.0000 & 1.3364 & 1.3364 & 0.9833$\pm$.025 & 0.9833$\pm$.025 \\
+\textbf{TV} & 1.0000 & 1.8367 & 1.8367 & 0.9692 & 0.8790 & 0.8790 & 0.9846 & 1.1786 & 1.1786 & 1.0000 & 1.1834 & 1.1834 & 0.9692 & 1.2444 & 1.2444 & 0.9692$\pm$.024 & 0.9723$\pm$.033 \\
+\textbf{WM} & 0.9848 & 0.9943 & 0.9943 & 0.9848 & 0.9713 & 0.9713 & 1.0000 & 0.9702 & 0.9702 & 0.9848 & 0.8295 & 0.8295 & 0.9848 & 0.7610 & 0.7610 & 0.9909$\pm$.014 & 0.9848$\pm$.021 \\
+\midrule
+\textbf{Mean ($\ge$0.95)} & 0.9842 (10/12) & 1.0182 & 1.3202 & 0.9773 (10/12) & 0.8503 & 1.2211 & 0.9746 (9/12) & \textbf{0.8471} & 1.4248 & 0.9753 (10/12) & 1.3506 & 2.7637 & \textbf{0.9823 (12/12)} & 1.0172 & \textbf{1.0172} & 0.9659 (11/12) & \textbf{0.9699 (12/12)} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}
+
+Figure~\ref{fig:qualitative_examples} shows representative examples across diverse categories, including household appliances, consumer electronics, books, gaming accessories, and vehicles. For each example, the predicted price interval is displayed alongside the corresponding ground-truth asking price. 
+Across all shown cases, the predicted intervals successfully capture the true prices while adapting their width to the underlying price scale and category-specific uncertainty. We note transparently that additive INR-space conformal shifts ($\max(0, \bar{y}_1 - \hat{Q}_{ens})$) clamp lower bounds at INR~0 on low-priced or high-variance listings such as Books ($[0, 12.0\text{K}]$) and Printer ($[0, 107.0\text{K}]$), highlighting residual tail dispersion that log-space multiplicative conformal scoring can sharpen in future work. 
+
+\begin{figure*}
+ \centering
+ \IfFileExists{figure3_comparison.pdf}{\includegraphics[width=0.92\linewidth]{figure3_comparison.pdf}}{\includegraphics[width=0.92\linewidth]{aaai27img52.pdf}}
+ \caption{Category-wise evaluation of interval prediction performance across the 12 verified categories under Tube Loss + Conformal (TL+CR) and parameter-matched Conformal Quantile Regression (CQR). Subplots illustrate: (a) PICP ($12/12$ TL+CR vs.\ $9/12$ CQR $\ge 0.95$), (b) NMPIW (dimensionless ratio, matching Tables~\ref{tab:interval_comparison}--\ref{tab:baseline_comparison}), and (c) CWC (where $\mathrm{CWC} = \mathrm{NMPIW}$ whenever $\mathrm{PICP} \ge 0.95$).}
+ \label{fig111}
+\end{figure*}
+
+\begin{table*}[t]
+\centering
+\caption{Test-normalized Epistemic Uncertainty ($\sigma_{model}$ in INR, Eq.~\ref{eq:epistemic}) of the \textbf{RefurbTrust} neural architecture vs.\ Parameter-Matched CQR.}
+\label{tab:ensemble_stddev}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{|l|l|c|c|c|c|c|c|c|c|c|c|c|c|}
+\hline
+\textbf{Method} & \textbf{Metric} & \textbf{Bikes} & \textbf{Books} & \textbf{Cars} & \textbf{Cycle} & \textbf{Flat} &
+\textbf{Fridges} & \textbf{Game Ent.} & \textbf{Laptop} & \textbf{Mobiles} & \textbf{Printer} & \textbf{TV} & \textbf{WM} \\ \hline
+\textbf{CQR} & $\sigma_{model}$ & 245,811 & 1,177 & 372,114 & 6,352 & 4,725,084 & 4,318 & 22,726 & 25,378 & 10,404 & 5,506 & 54,133 & 3,864 \\
+\textbf{TL + CR} & $\sigma_{model}$ & 75,322 & 656 & 2,219,320 & 23,491 & 17,088,386 & 17,783 & 12,058 & 10,554 & 17,575 & 5,718 & 30,482 & 9,262 \\
+\hline
+\end{tabular}
+}
+\end{table*}
+
+\begin{figure}[t]
+\centering
+\IfFileExists{figure4_qualitative_samples.png}{\includegraphics[width=0.93\linewidth]{figure4_qualitative_samples.png}}{\includegraphics[width=0.93\linewidth]{ijcai36.pdf}}
+\caption{Qualitative calibrated test-set intervals across 8 categories (including Xbox One 1TB for Games Entertainment; AP = Actual Asking Price, PIP = Predicted Interval Price).}
+\label{fig:qualitative_examples}
+\end{figure} 
+\subsection{Ablation Study}
+We evaluate RefurbTrust's design across four controlled ablations. First, Table~\ref{tab:interval_comparison} and Table~\ref{tab:baseline_comparison} isolate multimodal cross-attention fusion: neither unimodal variant satisfies $0.95$ across all categories (under TL+CR, image-only fails Cycle $0.8966$ and Flat $0.9375$, while text-only fails Game Ent.\ $0.9452$; under CQR, image-only fails Cycle and Flat, and text-only fails Cycle $0.9310$), and multimodal point-regression ($10/12$) and simple concatenation ($10/12$) fail Cycle ($0.9310$) alongside Fridges ($0.9492$) or Flat ($0.9375$). Second, replacing one pooled MLP with \texttt{PatchTokenCrossAttentionNet} (5-MLP $\to$ RefurbTrust in Table~\ref{tab:baseline_comparison}) lifts category coverage from $10/12$ (Cycle $0.8966$, Mobiles $0.9318$) to $12/12$ ($0.9753 \to 0.9823$ mean PICP), narrows mean NMPIW by $24.7\%$ ($1.3506 \to 1.0172$; $3.4\times$ tighter on Flat, $2.8\times$ on Bikes), cuts mean CWC by $63.2\%$ ($2.7637 \to 1.0172$), and cuts mean IS by $3.1\times$ ($12.80\text{M} \to 4.13\text{M}$ INR). Conversely, standalone 1-head Cross-Attention (Head~5 alone) already attains $12/12$ coverage ($683/695$, PICP $0.9878$, NMPIW $1.4216$, IS $5.80\text{M}$), showing cross-attention drives coverage while mixing four MLPs trims NMPIW by $28.4\%$ and IS by $28.7\%$.
+
+Third, comparing objectives under $1\times$ parameter parity (Figure~\ref{fig111}) confirms a clear reliability--sharpness trade-off: \textbf{RefurbTrust} hits $\ge 95\%$ coverage on $12/12$ categories (CWC $1.0172$ vs.\ $1.4248$) with narrower NMPIW and lower IS on Bikes, Books, Game Ent., and WM (plus lower IS on Mobiles), whereas CQR wins single-split NMPIW on $8/12$ categories ($0.8471$ vs.\ $1.0172$) and IS on $7/12$ ($2.58\text{M}$ vs.\ $4.13\text{M}$), falling short on Cycle, Flat, and Mobiles. Across five random splits ($60$ runs), single-split gaps reflect finite-sample variance ($46/60$ vs.\ $45/60$ runs), with RefurbTrust curbing under-coverage spikes ($3.80$ vs.\ $18.02$ CWC) while CQR remains narrower ($0.9328$ vs.\ $1.1472$ NMPIW). Modality ablations also match physical cues: image-only fails Cycle ($0.8966$) and Flat ($0.9375$) where floor-area/condition metadata is unobserved, while text-only under-covers Game Ent.\ ($0.9452$) where bundled accessories appear visually.
+
+\subsection{Epistemic Uncertainty} We also quantify the test-normalized epistemic uncertainty of the \textbf{RefurbTrust}
+architecture using a deep ensemble with $M=5$ members, reported in
+Table~\ref{tab:ensemble_stddev}. TL+CR attains substantially lower inter-member disagreement on $5/12$ categories (including a $3.3\times$ reduction on Bikes: $75{,}322$ vs.\ $245{,}811$, Books: $656$ vs.\ $1{,}177$, Game Ent.: $12{,}058$ vs.\ $22{,}726$, Laptop: $10{,}554$ vs.\ $25{,}378$, and TV: $30{,}482$ vs.\ $54{,}133$), whereas matched CQR shows lower dispersion on extreme high-scale categories such as Cars ($372{,}114$ vs.\ $2{,}219{,}320$) and Flat ($4{,}725{,}084$ vs.\ $17{,}088{,}386$). Exposing $\sigma_{model}$ enables marketplaces to flag ambiguous listings where structural heads disagree.
+
+\begin{table}[t]
+\centering
+\scriptsize
+\caption{Trainable parameter breakdown across the five-member mixed ensemble ($4\times$ MLP heads + $1\times$ Token-Level Cross-Attention head).}
+\label{tab:ensemble_params}
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{llcc}
+\toprule
+\textbf{Module} & \textbf{Layer / Component} & \textbf{Weights + Biases} & \textbf{Params} \\
+\midrule
+\multirow{4}{*}{MLP ($\times 4$)} & Linear ($1536\to 512$) + LN & $786{,}432+512+1{,}024$ & 787,968 \\
+ & Linear ($512\to 128$) & $65{,}536+128$ & 65,664 \\
+ & Dual ($b_i, w_i$: $128\to 1\times 2$) & $256+2$ & 258 \\
+ & \textbf{Single MLP Subtotal} & ($\times 4 = 3{,}415{,}560$) & \textbf{853,890} \\
+\midrule
+\multirow{5}{*}{X-Attn ($\times 1$)} & Input LN ($\mathrm{LN}_v, \mathrm{LN}_t$) & $1{,}536 + 1{,}536$ & 3,072 \\
+ & Bi-Dir.\ 8-Head Attn ($\times 2$) & $2\times (4\cdot 768^2 + 4\cdot 768)$ & 4,724,736 \\
+ & Token Proj.\ ($768\to 512$ + LN) & $2\times (393{,}216+512+1{,}024)$ & 789,504 \\
+ & Fusion MLP ($1024\to 512\to 128\to 2$) & $590{,}080+1{,}664+2$ & 591,746 \\
+ & \textbf{Cross-Attn Subtotal} & ($64.1\%$ of ensemble) & \textbf{6,109,058} \\
+\midrule
+\multicolumn{3}{l}{\textbf{Total Five-Member Ensemble ($4\times \text{MLP} + 1\times \text{X-Attn}$)}} & \textbf{9,524,618} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\subsection{Architecture Complexity}
+Table~\ref{tab:ensemble_params} details the trainable parameters across our mixed five-head ensemble: four pooled MLPs ($853{,}890$ parameters each) plus one token-level cross-attention head ($6{,}109{,}058$ parameters, $64.1\%$ of total), yielding $9{,}524{,}618$ trainable parameters in total; pairing one cross-attention head with four lightweight MLPs avoids $30.5\text{M}$-parameter overfitting on small categories such as Cycle ($n_{\text{train}}=113$). Our matched CQR baseline uses this identical shared five-head ensemble ($1\times$ parameter parity), isolating objective differences without architectural confounding.
+
+\subsection{Conditional Price-Tier Reliability and Modality-Noise Robustness}
+Table~\ref{tab:conditional_noise} stress-tests the exact calibrated \textbf{RefurbTrust} ensembles from Tables~\ref{tab:interval_comparison}--\ref{tab:baseline_comparison} across all $695$ test listings without recalibrating $\hat{Q}_{ens}$. Stratifying each category into Budget ($<P_{33}$), Mid ($P_{33}$--$P_{67}$), and Premium ($>P_{67}$) terciles yields $>95\%$ micro coverage in every tier ($98.74\%$, $100.0\%$, and $95.22\%$; passing $12/12$ categories in Mid and $9/12$ on smaller $10$--$39$-sample extreme terciles), ruling out single-tier collapse while additive shifts yield relative width ratios narrowing from $24.70\times$ (Budget) and $7.96\times$ (Mid) to $3.49\times$ (Premium). Under severe $30$--$50\%$ visual patch dropout/noise and word-token masking, intervals widen modestly by $1.6$--$2.3\%$ while preserving $97.41$--$98.13\%$ micro coverage.
+
+\begin{table}[t]
+\centering
+\scriptsize
+\caption{\textbf{Conditional Price-Tier Coverage \& Modality-Noise Stress Tests:} Evaluated on the identical Table~\ref{tab:interval_comparison} calibrated \textbf{RefurbTrust} models across all $695$ test listings ($12$ categories; Clean Baseline matches Table~\ref{tab:interval_comparison} exactly).}
+\label{tab:conditional_noise}
+\setlength{\tabcolsep}{2.6pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lccccc}
+\toprule
+\textbf{Evaluation Slice (Price Tier)} & \textbf{Micro Cov.} & \textbf{Macro PICP} & \textbf{Mean NMPIW} & \textbf{Rel.\ Width} & \textbf{Cats $\ge 0.95$} \\
+\midrule
+Tier 1: Budget ($< P_{33}$) & 235/238 (0.9874) & 0.9805 & 0.8311 & $24.70\times$ & 9 / 12 \\
+Tier 2: Mid ($P_{33}$--$P_{67}$) & 227/227 (1.0000) & 1.0000 & 0.9879 & $7.96\times$ & 12 / 12 \\
+Tier 3: Premium ($> P_{67}$) & 219/230 (0.9522) & 0.9664 & 1.2389 & $3.49\times$ & 9 / 12 \\
+\midrule
+\textbf{Perturbation Scenario} & \textbf{Micro Cov.} & \textbf{Macro PICP} & \textbf{Mean NMPIW} & \textbf{Mean CWC} & \textbf{Cats $\ge 0.95$} \\
+\midrule
+Clean Baseline (Matches Table~\ref{tab:interval_comparison}) & 681/695 (0.9799) & 0.9823 & 1.0172 & 1.0172 & 12 / 12 \\
+Visual Noise (40\% Patch Drop + $\mathcal{N}(0,0.35^2)$) & 682/695 (0.9813) & 0.9790 & 1.0330 & 1.5136 & 10 / 12 \\
+Text Noise (50\% Word-Token Drop) & 677/695 (0.9741) & 0.9734 & 1.0404 & 1.4112 & 10 / 12 \\
+Both Corrupt (30\% Vis + 30\% Txt) & 680/695 (0.9784) & 0.9777 & 1.0376 & 1.2527 & 11 / 12 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\subsection{Multi-Agent Marketplace Decision Protocol}
+In automated and semi-autonomous second-hand commerce, \textbf{RefurbTrust} integrates directly into platform pricing and negotiation agents via three verifiable rules. First, for seller-listed offers satisfying $y_{\text{ask}} \in [\hat{y}^l(x), \hat{y}^u(x)]$, buyer and recommender agents treat the listing as statistically consistent with peer refurbished stock at $95\%$ finite-sample confidence (empirically auto-accepting $681/695 = 97.99\%$ of verified test listings with $2.01\%$ false-flag escalations, vs.\ only $275/695 = 39.57\%$ auto-acceptance and $60.43\%$ false escalations under an uncalibrated Point-Regression $\pm 25\%$ heuristic agent), reducing buyer hesitation. Second, offers falling outside $[\hat{y}^l(x), \hat{y}^u(x)]$ provide explicit directional signals: listings above $\hat{y}^u$ trigger automated buyer counter-offer prompts anchored inside the calibrated range, whereas unusually low quotes ($< \hat{y}^l$) flag potential omitted defects or counterfeit/spam risk. Third, exposing ensemble epistemic disagreement $\sigma_{model}(x)$ enables marketplace orchestrators to route high-uncertainty listings (e.g., conflicting image/text cues) for human-in-the-loop inspection or additional condition verification before concluding autonomous transactions.
+
+\subsection{Scope, Limitations, and Deployment Considerations}
+Several practical boundaries frame our findings. First, because our benchmark pairs images and descriptions with seller-listed asking prices rather than completed transaction receipts, RefurbTrust models market asking-price uncertainty rather than final negotiated settlement values. Second, our curated cross-sectional corpus lacks timestamps and unique seller identifiers, preventing chronological or seller-grouped validation against temporal price drift and multi-item dealer patterns; production deployment should incorporate time-ordered calibration splits. Third, while Table~\ref{tab:conditional_noise} confirms $>95\%$ coverage across price terciles and up to $50\%$ modality corruption, split conformalization provides marginal rather than conditional guarantees, and additive INR shifts clamped at zero ($\max(0, \bar{y}_1 - \hat{Q}_{ens})$) yield high relative widths ($24.70\times$) and INR~0 floors on low-priced listings~\cite{sesia2021conformal,rossellini2024integrating}. As a post-hoc sensitivity check on the exact same ensembles, multiplicative log-space conformalization eliminates all INR~0 bounds ($0.0\%$ across $695$ test items at $12/12 \ge 0.95$ coverage), but increases Mean NMPIW ($1.0172 \to 1.3172$) via upper-tail expansion; we therefore retain additive calibration for tighter overall intervals.
+
+Reproducibility scripts, pre-verified $60{:}10{:}15{:}15$ split indices, and benchmark CSV outputs for \textbf{RefurbTrust} are provided in the anonymized supplementary code archive.
+
+\section{Conclusions}
+\label{conclu}
+This paper proposes a trustworthy multimodal interval-based framework for predicting refurbished product asking prices, explicitly addressing uncertainty arising from heterogeneous product conditions and incomplete multimodal information. By replacing point-wise estimates with bound-ordered, conformalized price intervals via ensemble-first aggregation over token-level CLIP cross-attention and four MLP heads, the approach provides more reliable and interpretable pricing guidance. Experiments on 4,635 verified listings spanning 12 categories (alongside 5-split stability verification) demonstrate that \textbf{RefurbTrust} is the only tested method achieving $\ge 95\%$ coverage across all 12/12 categories ($1.0172$ mean CWC vs.\ $1.4248$ for matched CQR and $2.7637$ for a 5-MLP ensemble without cross-attention), while documenting clear trade-offs with pinball-based width and additive lower-bound clamping to provide trustworthy price ranges for buyer, seller, and automated marketplace agents negotiating refurbished transactions.
+
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{ijcai26}
+
+\end{document}

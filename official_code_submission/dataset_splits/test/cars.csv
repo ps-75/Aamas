@@ -1,0 +1,393 @@
+id,category,source,title,description,clean_price,original_price,image_path,image_width,image_height,image_format
+car_6db0443c9a,cars,olx_cars_dataset,hyundai i20 (2014),ADDITIONAL VEHICLE INFORMATION: Accidental: No Battery Condition: New Vehicle Certified: Yes Color: White Insurance Type: Third Party Make Month: March Power steering: Yes Registration Place: KL Service History: Available Tyre Condition: New - Cars,425000.0,425000,RFP_Dataset/olx_cars_dataset/images/car_6db0443c9a/2.jpg,300,367,WEBP
+car_392203bb26,cars,olx_cars_dataset,mercedes-benz gle coupe (2020),gle43 amg 2020 call for more info direct deal ADDITIONAL VEHICLE INFORMATION: ABS: Yes Accidental: No Adjustable Steering: Yes Number of Airbags: 4 airbags Alloy Wheels: Yes Anti Theft Device: Yes Aux Compatibility: Yes Battery Condition: New Bluetooth: Yes Color: Blue Cruise Control: Yes Engine Capacity/Displacement (in Cc): 3000 Make Month: February Navigation System: Yes Parking Sensors: Yes Power steering: Yes AM/FM Radio: Yes Rear Parking Camera: Yes Exchange: Yes Finance: Yes Service History: Available Sunroof: Yes USB Compatibility: Yes - Cars,3975000.0,3975000,RFP_Dataset/olx_cars_dataset/images/car_392203bb26/2.jpg,300,221,WEBP
+car_4e800130d8,cars,olx_cars_dataset,mahindra scorpio (2019),well maintained car ADDITIONAL VEHICLE INFORMATION: Accidental: No Adjustable Steering: Yes Air Conditioning: Automatic Climate Control Alloy Wheels: Yes Battery Condition: New Bluetooth: Yes Vehicle Certified: Yes Color: White Cruise Control: Yes Engine Capacity/Displacement (in Cc): 1500 Insurance Type: Comprehensive Lock System: Remote Controlled Central Make Month: July Navigation System: Yes Parking Sensors: Yes Power steering: Yes Power Windows: Front & rear AM/FM Radio: Yes Rear Parking Camera: Yes Registration Place: MH Exchange: Yes Finance: Yes Service History: Available Tyre Condition: New - Cars,1375000.0,1375000,RFP_Dataset/olx_cars_dataset/images/car_4e800130d8/2.jpg,300,293,WEBP
+car_40402638ea,cars,olx_cars_dataset,volkswagen polo (2020),"Good condition well maintain price slightly negotiable
+ADDITIONAL VEHICLE INFORMATION:
+ABS: Yes
+Adjustable External Mirror: Power
+Adjustable Steering: Yes
+Number of Airbags: 2 airbags
+Alloy Wheels: Yes
+Aux Compatibility: Yes
+Battery Condition: New
+Bluetooth: Yes
+Vehicle Certified: Yes
+Color: White
+Engine Capacity/Displacement (in Cc): 999
+Insurance Type: No Insurance
+Lock System: Remote Controlled Central
+Make Month: June
+Parking Sensors: Yes
+Power steering: Yes
+Power Windows: Front & rear
+AM/FM Radio: Yes
+Rear Parking Camera: Yes
+Registration Place: AP
+Service History: Available
+Tyre Condition: New
+USB Compatibility: Yes",560000.0,560000,RFP_Dataset/olx_cars_dataset/images/car_40402638ea/2.jpg,300,169,WEBP
+car_003ac8c6c5,cars,olx_cars_dataset,hyundai grand i10 (2015),HYUNDAI GRAND I 10 1.1 MAGNA DIESEL 2015 MODEL EXCELLENT CONDITION ADDRESS: HMZAH CARS BESIDE ALEKHYA TOWER SAGAR RING ROAD LB NAGAR HYDERABAD TS NOTE# WE PROVIDE UPTO 90% FINANCE FROM ALL BANKS AND PRIVATE. HM'ZAH CARS OFFICE TIMINGS MORING:10 AM TO 7PM ADDITIONAL VEHICLE INFORMATION: Color: Silver Make Month: June Registration Place: TS Finance: Yes - Cars,380000.0,380000,RFP_Dataset/olx_cars_dataset/images/car_003ac8c6c5/2.jpg,300,225,WEBP
+car_493d5f5fa4,cars,olx_cars_dataset,ford figo (2016),"ADDITIONAL VEHICLE INFORMATION:
+ABS: Yes
+Accidental: No
+Adjustable External Mirror: Manual
+Adjustable Steering: Yes
+Air Conditioning: With Heater
+Number of Airbags: 2 airbags
+Alloy Wheels: Yes
+Anti Theft Device: Yes
+Aux Compatibility: Yes
+Battery Condition: New
+Bluetooth: Yes
+Vehicle Certified: Yes
+Color: White
+Engine Capacity/Displacement (in Cc): 1400
+Insurance Type: Comprehensive
+Lock System: Central
+Make Month: May
+Parking Sensors: Yes
+Power steering: Yes
+Power Windows: Front & rear
+AM/FM Radio: Yes
+Rear Parking Camera: Yes
+Registration Place: AS
+Exchange: Yes
+Finance: Yes
+Service History: Available
+Tyre Condition: New
+USB Compatibility: Yes",295000.0,295000,RFP_Dataset/olx_cars_dataset/images/car_493d5f5fa4/2.jpg,300,225,WEBP
+car_3e52b2015d,cars,olx_cars_dataset,maruti suzuki celerio (2017),"Experience a seamless, transparent and delightful car buying process with Spinny.
+200-Points Certified Used Cars
+No-questions-asked 5-day money back guarantee
+Warranty included
+Flexible car ownership with Buyback
+Buying a car with Spinny ensures you drive confidently in a high quality, certified used car with complete peace of mind
+ADDITIONAL VEHICLE INFORMATION:
+Make Month: 0
+Color: White
+Registration Place: UP
+Power steering: Yes",339000.0,339000,RFP_Dataset/olx_cars_dataset/images/car_3e52b2015d/2.jpg,300,169,WEBP
+car_2fee4b84a5,cars,olx_cars_dataset,audi q3 (2017),"2017 AUDI Q3 PREMIUM PLUS 2.0L
+* SINGLE OWNER
+* 65000 KILOMETERS
+* FULL COMPANY SERVICE
+* NO ACCIDENTS NO REPLACEMENT
+ADDITIONAL VEHICLE INFORMATION:
+Accidental: No
+Adjustable Steering: Yes
+Air Conditioning: Automatic Climate Control
+Alloy Wheels: Yes
+Aux Compatibility: Yes
+Bluetooth: Yes
+Cruise Control: Yes
+Navigation System: Yes
+Power steering: Yes
+Power Windows: Front & rear
+AM/FM Radio: Yes
+Registration Place: KL
+Exchange: Yes
+Finance: Yes
+Service History: Available
+Sunroof: Yes
+USB Compatibility: Yes",2350000.0,2350000,RFP_Dataset/olx_cars_dataset/images/car_2fee4b84a5/2.jpg,300,450,WEBP
+car_22e35b5aed,cars,olx_cars_dataset,mahindra xuv700 (2023),MAHINDRA XUV 7OO AX7 L AT TOP END MODEL 2023 SINGLE OWNER 35000 KMS DIESEL INSURANCE LIVE NEAT INTERIOR FRESH QUALITY VEHICLE ADDITIONAL VEHICLE INFORMATION: ABS: Yes Accidental: No Adjustable External Mirror: Power Adjustable Steering: Yes Air Conditioning: Automatic Climate Control Number of Airbags: 6 airbags Alloy Wheels: Yes Anti Theft Device: Yes Aux Compatibility: Yes Bluetooth: Yes Color: Blue Cruise Control: Yes Insurance Type: Comprehensive Lock System: Remote Controlled Central Make Month: March Navigation System: Yes Parking Sensors: Yes Power steering: Yes Power Windows: Front & rear AM/FM Radio: Yes Rear Parking Camera: Yes Registration Place: TN Exchange: Yes Finance: Yes Service History: Available Sunroof: Yes USB Compatibility: Yes - Cars,2400000.0,2400000,RFP_Dataset/olx_cars_dataset/images/car_22e35b5aed/2.jpg,300,330,WEBP
+car_3daacfcb3f,cars,olx_cars_dataset,honda brio (2017),"Price is Slightly Negotiable for Genuine Buyers
+Exchange Available.
+ADDITIONAL VEHICLE INFORMATION:
+Accidental: No
+Air Conditioning: With Heater
+Anti Theft Device: Yes
+Aux Compatibility: Yes
+Color: White
+Insurance Type: Comprehensive
+Lock System: Remote Controlled Central
+Power steering: Yes
+Power Windows: Front & rear
+AM/FM Radio: Yes
+Registration Place: TN
+Exchange: Yes
+Finance: Yes
+USB Compatibility: Yes",415000.0,415000,RFP_Dataset/olx_cars_dataset/images/car_3daacfcb3f/2.jpg,300,423,WEBP
+car_0aae60f169,cars,olx_cars_dataset,hyundai verna (2014),"ADDITIONAL VEHICLE INFORMATION:
+Accidental: No
+Adjustable External Mirror: Manual
+Air Conditioning: With Heater
+Aux Compatibility: Yes
+Battery Condition: New
+Vehicle Certified: Yes
+Color: White
+Insurance Type: Comprehensive
+Lock System: Central
+Make Month: March
+Power steering: Yes
+Power Windows: Front & rear
+AM/FM Radio: Yes
+Registration Place: TN
+Exchange: Yes
+Finance: Yes
+Service History: Available
+Tyre Condition: Old
+USB Compatibility: Yes",490000.0,490000,RFP_Dataset/olx_cars_dataset/images/car_0aae60f169/2.jpg,300,400,WEBP
+car_5caa3bdfda,cars,olx_cars_dataset,maruti suzuki dzire (2017),"ADDITIONAL VEHICLE INFORMATION:
+Aux Compatibility: Yes
+Bluetooth: Yes
+Color: White
+Insurance Type: Comprehensive
+Make Month: August
+Power steering: Yes
+AM/FM Radio: Yes
+Registration Place: KL
+Exchange: Yes
+Finance: Yes
+USB Compatibility: Yes",435000.0,435000,RFP_Dataset/olx_cars_dataset/images/car_5caa3bdfda/2.jpg,300,400,WEBP
+car_26fe616910,cars,olx_cars_dataset,toyota etios (2018),ADDITIONAL VEHICLE INFORMATION: ABS: Yes Accidental: No Adjustable External Mirror: Power Adjustable Steering: Yes Air Conditioning: Automatic Climate Control Number of Airbags: 2 airbags Alloy Wheels: Yes Anti Theft Device: Yes Aux Compatibility: Yes Battery Condition: New Bluetooth: Yes Vehicle Certified: Yes Color: Grey Insurance Type: Comprehensive Lock System: Remote Controlled Central Make Month: January Navigation System: Yes Parking Sensors: Yes Power steering: Yes Power Windows: Front & rear AM/FM Radio: Yes Rear Parking Camera: Yes Registration Place: TN Exchange: Yes Finance: Yes Service History: Available Tyre Condition: New USB Compatibility: Yes - Cars,795000.0,795000,RFP_Dataset/olx_cars_dataset/images/car_26fe616910/2.jpg,300,220,WEBP
+car_2e5233510b,cars,olx_cars_dataset,tata harrier (2023),"Price is slightly means slightly negotiable . Dont ping with 12 lacs or 13 lacs . Dont waste time .
+Dealers - please dont ping .
+2022 - Sep - Mfg
+2023 - Jan regd - warranty till 2028 January
+Harrier automatic XMA.
+Spinny / cars24 or dealers please stay away.
+Time pass pings not entertained . This is XMA mid variant .
+No sunroof or 360 camera . It has all essential features like traction control, hill decent .
+Dont ask number before reading ad. Get details online and ping only if interested .Please check particulars and ping me if interested .",1525000.0,1525000,RFP_Dataset/olx_cars_dataset/images/car_2e5233510b/2.jpg,300,400,WEBP
+car_4053dd5aeb,cars,olx_cars_dataset,hyundai creta (2021),"WELCOME TO DEEPJYOT MOTORS,
+WE PROVIDE NON - ACCIDENTAL, GENUINE NON ODOMETER TEMPERED, NON-FLOODED & CERTIFIED CARS,
+ATTRACTIVE FINANCE & EXCHANGE SCHEME AVAILABLE. FREE INTERIOR CLEANING. POLISHING, RTO TRANSFER SERVICE AVAILABLE..
+VISIT US AT.
+DEEPJYOT ENTERPRISES - GM HOUSE
+OFFICE NO 701
+NEXT TO FLOWER VALLEY,NEAR LERIDA HOTEL.
+HIGHWAY SERVICE ROAD THANE (W)
+ADDITIONAL VEHICLE INFORMATION:
+ABS: Yes
+Accidental: No
+Adjustable External Mirror: Power
+Adjustable Steering: Yes
+Air Conditioning: Automatic Climate Control
+Number of Airbags: 6 airbags
+Alloy Wheels: Yes
+Anti Theft Device: Yes
+Aux Compatibility: Yes
+Battery Condition: New
+Bluetooth: Yes
+Vehicle Certified: Yes
+Color: White
+Cruise Control: Yes
+Engine Capacity/Displacement (in Cc): 1500
+Insurance Type: Comprehensive
+Lock System: Remote Controlled Central
+Make Month: August
+Navigation System: Yes
+Parking Sensors: Yes
+Power steering: Yes
+Power Windows: Front & rear
+AM/FM Radio: Yes
+Rear Parking Camera: Yes
+Registration Place: MH
+Exchange: Yes
+Finance: Yes
+Service History: Available
+Sunroof: Yes
+Tyre Condition: New
+USB Compatibility: Yes",1220000.0,1220000,RFP_Dataset/olx_cars_dataset/images/car_4053dd5aeb/2.jpg,300,225,WEBP
+car_2c846d69b2,cars,olx_cars_dataset,volvo s60 cross country (2016),"??Volvo S60 Cross Country (AWD)
+??2.4L Diesel Automatic
+??204bhp And 400 Nm Torque
+??2016 Model
+??Km 1.25k
+??Full company Serviced
+??Well Maintained
+??Non Accidental Car
+??Neat Interior-Exterior
+??Look Like A Brand New
+??New Insurance
+ADDITIONAL VEHICLE INFORMATION:
+ABS: Yes
+Accidental: No
+Adjustable External Mirror: Power
+Adjustable Steering: Yes
+Air Conditioning: Automatic Climate Control
+Number of Airbags: 6 airbags
+Alloy Wheels: Yes
+Anti Theft Device: Yes
+Aux Compatibility: Yes
+Battery Condition: New
+Bluetooth: Yes
+Vehicle Certified: Yes
+Color: Grey
+Cruise Control: Yes
+Engine Capacity/Displacement (in Cc): 2400
+Insurance Type: Comprehensive
+Lock System: Remote Controlled Central
+Make Month: September
+Navigation System: Yes
+Parking Sensors: Yes
+Power steering: Yes
+Power Windows: Front & rear
+AM/FM Radio: Yes
+Rear Parking Camera: Yes
+Registration Place: KL
+Exchange: Yes
+Finance: Yes
+Service History: Available
+Sunroof: Yes
+Tyre Condition: New
+USB Compatibility: Yes",1650000.0,1650000,RFP_Dataset/olx_cars_dataset/images/car_2c846d69b2/2.jpg,300,400,WEBP
+car_04538163ce,cars,olx_cars_dataset,maruti suzuki omni (2018),ADDITIONAL VEHICLE INFORMATION: Aux Compatibility: Yes Bluetooth: Yes Color: Silver Insurance Type: Comprehensive Make Month: March AM/FM Radio: Yes Registration Place: AP USB Compatibility: Yes - Cars,270000.0,270000,RFP_Dataset/olx_cars_dataset/images/car_04538163ce/2.jpg,300,400,WEBP
+car_650382ba5c,cars,olx_cars_dataset,maruti suzuki ritz (2012),good condition car,140000.0,140000,RFP_Dataset/olx_cars_dataset/images/car_650382ba5c/2.jpg,300,225,WEBP
+car_130673fd4b,cars,olx_cars_dataset,mercedes-benz c-class (2018),"MINT CONDITION
+This Car is available at
+LUXE MOTO LLP
+Pre-owned Exotic & Luxury Car Dealership
+Metro pillar no 125
+Companypadi
+Aluva-Kochi
+Holidays & Sundays are open
+ADDITIONAL VEHICLE INFORMATION:
+Accidental: No
+Color: White
+Registration Place: KL
+Exchange: Yes
+Finance: Yes",3300000.0,3300000,RFP_Dataset/olx_cars_dataset/images/car_130673fd4b/2.jpg,300,225,WEBP
+car_3f8e24b521,cars,olx_cars_dataset,hyundai grand i10 (2018),"Hyundai Grand i10 Magna company green CNG 2018
+single owner
+insurance yes
+56000 km WSR
+Android system with back camera and sensor
+brand new tyre Stepney tyre unused
+for more information contact us NEGOTIATE ON TABLE
+ADDITIONAL VEHICLE INFORMATION:
+ABS: Yes
+Accidental: No
+Adjustable External Mirror: Power
+Adjustable Steering: Yes
+Number of Airbags: 1 airbag
+Anti Theft Device: Yes
+Aux Compatibility: Yes
+Battery Condition: New
+Bluetooth: Yes
+Color: White
+Cruise Control: Yes
+Insurance Type: Comprehensive
+Lock System: Remote Controlled Central
+Make Month: August
+Navigation System: Yes
+Parking Sensors: Yes
+Power steering: Yes
+Power Windows: Front & rear
+AM/FM Radio: Yes
+Rear Parking Camera: Yes
+Registration Place: DL
+Exchange: Yes
+Finance: Yes
+Service History: Available
+Tyre Condition: New
+USB Compatibility: Yes",425000.0,425000,RFP_Dataset/olx_cars_dataset/images/car_3f8e24b521/2.jpg,300,225,WEBP
+car_596dc8603a,cars,olx_cars_dataset,datsun redigo (2019),GOOD CONDITION FINANCE AVAILABLE CALL FOR MORE INFO ADDITIONAL VEHICLE INFORMATION: Accidental: No Air Conditioning: With Heater Vehicle Certified: Yes Insurance Type: Third Party Lock System: Remote Controlled Central Power steering: Yes Exchange: Yes Finance: Yes Service History: Not Available - Cars,225000.0,225000,RFP_Dataset/olx_cars_dataset/images/car_596dc8603a/2.jpg,300,400,WEBP
+car_248f061b99,cars,olx_cars_dataset,maruti suzuki brezza (2021),Gadi ekdam new condition me hai - Cars,725000.0,725000,RFP_Dataset/olx_cars_dataset/images/car_248f061b99/2.jpg,300,400,WEBP
+car_5a21e6221c,cars,olx_cars_dataset,maruti suzuki baleno (2018),"CARS24: Drive with Confidence
+Easy Financing - Quick, hassle-free loans at the lowest EMIs.
+7-Day Return - Option to return your car with a full refund within 7 days.
+140+ Quality Checks - Inspected by expert mechanics that you can trust
+Warranty Up to 12 Months - Complete peace of mind guaranteed.
+ADDITIONAL VEHICLE INFORMATION:
+Make Month: October
+Color: Red
+Insurance Type: No Insurance
+Registration Place: DL
+Service History: Not Available
+Vehicle Certified: Yes
+Accidental: No
+Finance: Yes
+Exchange: No",465000.0,465000,RFP_Dataset/olx_cars_dataset/images/car_5a21e6221c/2.jpg,300,169,WEBP
+car_6cf2c646ed,cars,olx_cars_dataset,ford ecosport (2020),"ford ecosport diesel 2020 model excellent condtion
+ADDRESS:
+HMZAH CARS
+BESIDE ALEKHYA TOWER SAGAR RING ROAD LB NAGAR HYDERABAD TS
+NOTE# WE PROVIDE UPTO 90% FINANCE FROM ALL BANKS AND PRIVATE.
+HM'ZAH CARS OFFICE
+TIMINGS MORING:10 AM TO 7PM
+ADDITIONAL VEHICLE INFORMATION:
+Color: Red
+Make Month: March
+Registration Place: TS
+Finance: Yes",875000.0,875000,RFP_Dataset/olx_cars_dataset/images/car_6cf2c646ed/2.jpg,300,225,WEBP
+car_1d8eebdce2,cars,olx_cars_dataset,hyundai grand i10 (2015),"WELCOME TO ARMANI NAIXA
+CAR DETAILS
+OLX CERTIFIED CAR
+HYUNDAI GRAND I10 1.2
+TRANSMISSION
+MANUAL
+FUEL-PETROL
+MODEL-2015
+FIRST OWNER
+ONLY JUST 70000KM Driven
+RTO-MH 43(VASHI)
+ADDITIONAL VEHICLE INFORMATION:
+Accidental: No
+Air Conditioning: Automatic Climate Control
+Aux Compatibility: Yes
+Battery Condition: New
+Bluetooth: Yes
+Vehicle Certified: Yes
+Color: Bordeaux/Maroon
+Lock System: Remote Controlled Central
+Make Month: July
+Parking Sensors: Yes
+Power steering: Yes
+Power Windows: Front & rear
+AM/FM Radio: Yes
+Rear Parking Camera: Yes
+Registration Place: MH
+Exchange: Yes
+Finance: Yes
+Service History: Available
+Tyre Condition: New
+USB Compatibility: Yes",315555.0,315555,RFP_Dataset/olx_cars_dataset/images/car_1d8eebdce2/2.jpg,300,203,WEBP
+car_185d783663,cars,olx_cars_dataset,jeep compass (2023),"Showroom condition, car - Cars",1950000.0,1950000,RFP_Dataset/olx_cars_dataset/images/car_185d783663/2.jpg,300,225,WEBP
+car_3a5a5d57d6,cars,olx_cars_dataset,maruti suzuki brezza (2019),"ADDITIONAL VEHICLE INFORMATION:
+ABS: Yes
+Accidental: No
+Adjustable External Mirror: Power
+Adjustable Steering: Yes
+Air Conditioning: With Heater
+Number of Airbags: 2 airbags
+Alloy Wheels: Yes
+Anti Theft Device: Yes
+Aux Compatibility: Yes
+Battery Condition: New
+Bluetooth: Yes
+Vehicle Certified: Yes
+Color: Red
+Insurance Type: Comprehensive
+Lock System: Remote Controlled Central
+Make Month: May
+Navigation System: Yes
+Parking Sensors: Yes
+Power steering: Yes
+Power Windows: Front & rear
+AM/FM Radio: Yes
+Rear Parking Camera: Yes
+Registration Place: KA
+Exchange: Yes
+Finance: Yes
+Service History: Available
+Tyre Condition: New
+USB Compatibility: Yes",925000.0,925000,RFP_Dataset/olx_cars_dataset/images/car_3a5a5d57d6/2.jpg,300,400,WEBP
+car_3d10207a0c,cars,olx_cars_dataset,toyota innova crysta (2019),"Well-maintained Toyota Innova Crysta, only 68,000 km driven. New tyres, full insurance, and finance available. Come see the car onceyoull love its condition.",1531000.0,1531000,RFP_Dataset/olx_cars_dataset/images/car_3d10207a0c/2.jpg,300,302,WEBP
+car_3f331efbe1,cars,olx_cars_dataset,jaguar xf (2015),ADDITIONAL VEHICLE INFORMATION: ABS: Yes Accidental: No Adjustable Steering: Yes Alloy Wheels: Yes Anti Theft Device: Yes Aux Compatibility: Yes Battery Condition: New Bluetooth: Yes Vehicle Certified: Yes Color: White Cruise Control: Yes Insurance Type: Comprehensive Navigation System: Yes Parking Sensors: Yes Power steering: Yes Power Windows: Front & rear AM/FM Radio: Yes Rear Parking Camera: Yes Registration Place: TN Exchange: Yes Finance: Yes Service History: Available Sunroof: Yes Tyre Condition: New USB Compatibility: Yes - Cars,1895000.0,1895000,RFP_Dataset/olx_cars_dataset/images/car_3f331efbe1/2.jpg,300,450,WEBP
+car_3fb59ba58c,cars,olx_cars_dataset,toyota etios (2011),"Good condition All original service record Available, bt negotiable in on table
+ADDITIONAL VEHICLE INFORMATION:
+Accidental: No
+Battery Condition: New
+Bluetooth: Yes
+Vehicle Certified: Yes
+Color: Silver
+Make Month: October
+AM/FM Radio: Yes
+Registration Place: DL
+Service History: Available
+Tyre Condition: New
+USB Compatibility: Yes",195000.0,195000,RFP_Dataset/olx_cars_dataset/images/car_3fb59ba58c/2.jpg,300,400,WEBP
+car_64dff36d0d,cars,olx_cars_dataset,mg hector plus (2021),all services record available ADDITIONAL VEHICLE INFORMATION: ABS: Yes Accidental: No Adjustable External Mirror: Power Adjustable Steering: Yes Air Conditioning: Automatic Climate Control Number of Airbags: 6 airbags Alloy Wheels: Yes Anti Theft Device: Yes Aux Compatibility: Yes Battery Condition: New Bluetooth: Yes Vehicle Certified: Yes Color: White Cruise Control: Yes Engine Capacity/Displacement (in Cc): 1496 Insurance Type: Comprehensive Lock System: Remote Controlled Central Make Month: August Navigation System: Yes Parking Sensors: Yes Power steering: Yes Power Windows: Front & rear AM/FM Radio: Yes Rear Parking Camera: Yes Registration Place: DL Exchange: Yes Finance: Yes Service History: Available Sunroof: Yes Tyre Condition: New USB Compatibility: Yes - Cars,1299000.0,1299000,RFP_Dataset/olx_cars_dataset/images/car_64dff36d0d/2.jpg,300,400,WEBP

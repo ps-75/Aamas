@@ -88,6 +88,12 @@ def pick_representative_samples(df_cat, n_pick=3):
     if cov.empty:
         return df_cat[df_cat["covered"]].head(n_pick)
 
+    # Filter out off-topic fitness equipment scraped under games_entertainment for qualitative visual clarity
+    if (cov["category"] == "games_entertainment").all():
+        non_fitness = cov[~cov["title"].str.lower().str.contains("treadmill|thread mill|elliptical", na=False)]
+        if not non_fitness.empty:
+            cov = non_fitness
+
     cov["pos_lo"] = (cov["pred_lower_inr"] > 0).astype(int)
     cov["rel_width"] = cov["interval_width_inr"] / cov["actual_price_inr"].clip(lower=1.0)
     cov = cov.sort_values(by=["pos_lo", "rel_width"], ascending=[False, True])

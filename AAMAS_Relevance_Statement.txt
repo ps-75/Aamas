@@ -1,0 +1,29 @@
+AAMAS 2027 AAAI Fast Track — Area of Interest & Relevance Statement
+======================================================================
+
+Primary Area of Interest (from Official AAMAS 2027 Call for Papers):
+Coordination, Organizations, Institutions, Norms, and Ethics (COINE)
+(Focus: Trust, Reputation, Norms, Accountability, and Safety)
+
+Secondary Area of Interest:
+Game Theory and Economic Paradigms (GTEP)
+(Focus: Market Design, Bargaining, Negotiation, and Electronic Commerce)
+
+Relevance Statement (Ready to Include in the 5-Part Fast Track PDF):
+----------------------------------------------------------------------
+Decentralized refurbished marketplaces operate as bilateral multi-agent
+environments in which self-interested seller agents, bounded-rational
+buyer agents, and automated pricing assistants negotiate valuations under
+severe information asymmetry and noisy multimodal signals (product images
+and unconstrained listing descriptions). Conventional multimodal pricing
+models emit single point estimates that conceal predictive uncertainty,
+undermining mutual trust between trading agents and stalling sustainable
+reuse. Under the AAMAS area of Coordination, Organizations, Institutions,
+Norms, and Ethics (COINE)---with secondary ties to Game Theory and
+Economic Paradigms (GTEP)---RefurbTrust addresses this trust deficit by
+providing finite-sample calibrated, distribution-free 95% asking-price
+intervals paired with an explicit ensemble epistemic disagreement signal.
+These calibrated intervals act as a verifiable, risk-aware decision-support
+mechanism that aligns agent beliefs, flags ambiguous listings for
+human-in-the-loop review, and supports fairer automated and bilateral
+marketplace bargaining.

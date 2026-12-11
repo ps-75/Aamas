@@ -1,0 +1,344 @@
+\documentclass[10pt,onecolumn,cspaper,compsoc]{IEEEtran}
+\usepackage{amssymb}
+\usepackage{multicol}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{pdfpages}
+\usepackage{amsmath}
+\usepackage{amsthm}
+\usepackage[table]{xcolor} 
+\usepackage{array}
+\newtheorem{lemma}{Lemma}
+\newtheorem{theorem}{Theorem}
+\newtheorem{result}{Result}
+\newtheorem{definition}{Definition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{example}{Example}
+\usepackage[font={footnotesize},compatibility=false]{caption}
+\usepackage[font={footnotesize}]{subcaption}
+\usepackage{multirow}
+\usepackage{pifont}
+\newcommand{\xmark}{\ding{55}}
+\newcommand{\cmark}{\ding{51}}
+\usepackage[normalem]{ulem}
+\usepackage[noadjust]{cite}
+\usepackage{hyperref}
+\usepackage{booktabs}
+\DeclareMathAlphabet{\mathpzc}{OT1}{pzc}{m}{it}
+
+\usepackage{algorithmicx}
+\usepackage{algpseudocode}
+
+\usepackage[linesnumbered,ruled,vlined]{algorithm2e}
+ \let\oldnl\nl
+ \newcommand{\nonl}{\renewcommand{\nl}{\let\nl\oldnl}}
+ \algdef{SE}[DOWHILE]{Do}{doWhile}{\algorithmicdo}[1]{\algorithmicwhile\ #1}%
+ \SetKwRepeat{Do}{do}{while}
+
+\usepackage{xcolor} % for \textcolor{blue}{...}
+
+\begin{document}
+
+\begin{center}
+{\LARGE \textbf{Review Response Letter}}\\
+\end{center}
+\vspace{0.8cm}
+
+\noindent \textbf{Manuscript ID:} 
+
+
+
+
+\vspace{0.2cm}
+
+
+
+\noindent \textbf{Response to Editor and Reviewers' Comments}\\
+\noindent The authors thank the Editor for giving a revision decision on our manuscript. We have thoroughly revised the manuscript to the best of our ability. We hope the revised version of the paper meets the standards expected by this esteemed journal. 
+
+
+
+
+\begin{center}\label{s0}
+\noindent  \large{\textbf{Response to Associate Editor Comments}}
+\end{center}
+
+\noindent \textbf{Comment 1:} \textit{The paper presents a multimodal AI-enabled yoga mat for pose recognition and corrective feedback. The system reports high pose-classification performance and aims to support personalized, real-time home yoga training. It constitutes an interesting approach.}
+
+\noindent \textbf{Response:} We sincerely thank the Associate Editor for the encouraging assessment of our work.  \\
+
+\noindent \textbf{Comment 2:} \textit{The evaluation lacks comparison with state-of-the-art deep-learning methods, relying mainly on weak traditional baselines. The multimodal and temporal-modeling claims also require ablation studies demonstrating the individual sensor contributions and the benefit of GRU over CNN alone.}
+
+\noindent \textbf{Response:} We thank the Associate Editor for this constructive comment. We have strengthened the evaluation by incorporating comparisons with deep-learning-based methods, modality-wise ablation studies, and a direct comparison between CNN and CNN--GRU to assess the contributions of multimodal sensing and temporal modeling. \\
+
+\noindent \textbf{Comment 3:} \textit{All reviewers identify insufficient methodological and implementation details, including sensor/camera positioning, CNN-GRU processing, pose variability, participant information, and feedback operation.}
+
+\noindent \textbf{Response and action taken:} We thank and agree with the Associate Editor that several implementation details were insufficiently described in the original manuscript. In revision, we have provided details of the hardware and software implementation, including the FSR matrix, sensor sampling rates, camera configuration, wearable sensor placement, ESP32 acquisition, Raspberry Pi processing, sensor synchronization,  and feedback generation. The submitted manuscript described the major sensing components, including the FSR matrix, camera, ESP32, Raspberry Pi, and biometric sensors. However, these details were distributed across different sections. They have now been consolidated and expanded to improve reproducibility.\\
+
+\noindent \textbf{Comment 4:} \textit{Inconsistencies in reported accuracy, latency, sample counts, and sensor specifications (including the repetition of a whole Conclusions section) further undermine confidence in the results.}
+
+\noindent \textbf{Response and action taken:} We sincerely thank the Associate Editor for identifying these inconsistencies. We agree that consistency in numerical reporting is essential for reproducibility and scientific credibility. We have performed a complete cross-check of the manuscript and corrected it. Firstly,  the manuscript previously reported $94.2\%$ in Contribution~4 while reporting $97.1\%$ elsewhere. Next, the latency was reported as less than $250$~ms in several locations but as approximately $0.5$~s in the discussion. The test-set size was incorrectly described as 1,500 samples despite the stated 70/20/10 split of the 10,000-sample dataset. Further, the confusion matrix description was inconsistent with the actual number of test samples. Finally, all numerical values have been cross-checked throughout the abstract, contributions, methodology, results, tables, figures, discussion, and conclusion. \\
+
+\noindent \textbf{Comment 5:} \textit{Statistical validation is insufficient, and ethical approval/consent and camera-related privacy issues must be clarified.}
+
+\noindent \textbf{Response and action taken:} We thank and agree with the Associate Editor. In the revised manuscript, we have included the description of recruitment, informed consent, ethical approval, data handling, and privacy considerations. Additionally, we have strengthened the statistical evaluation by reporting the mean and standard deviation across repeated experimental runs and, where applicable, 95\% confidence intervals. Furthermore, because multiple samples are collected from the same participant, the revised manuscript explicitly discusses participant-independent data partitioning to reduce the risk of participant-level data leakage between training and testing sets. Regarding privacy, we have revised the terminology used to describe ZenMat. Since an RGB camera is used as one of the sensing modalities, the system is no longer described unconditionally as ``privacy-preserving.'' Instead, the revised manuscript emphasizes local edge processing and the minimization of the transmission of raw video data. \\
+
+
+\pagebreak
+
+\begin{center}\label{s1}
+\noindent  \large{\textbf{Response to Reviewer \#1 Comments}}
+\end{center}
+
+
+\noindent \textbf{Comment 1:} \textit{Authors should perform the complexity analysis of the algorithms.}
+
+\noindent\textbf{Response and action taken:} We thank the reviewer for this important suggestion. We agree that computational complexity is particularly important because ZenMat is designed for real-time edge deployment. The revised manuscript includes an analysis of the computational requirements of the CNN--GRU framework. The analysis considers the number of trainable parameters, computational operations, model size, memory requirements, quantization, inference latency, and end-to-end processing latency. We have also explicitly distinguished neural-network inference latency from complete sensor-to-feedback latency.  \\
+
+\noindent \textbf{Comment 2:} \textit{Implementation details should be highlighted appropriately.} 
+
+\noindent\textbf{Response and action taken:} We thank the reviewer and agree with their comments. The implementation details have been expanded substantially. The revised manuscript describes the hardware configuration, sensor sampling rates, camera configuration, sensor placement, data synchronization, preprocessing, CNN architecture, temporal processing, quantization, inference, and feedback generation. \\
+
+\noindent \textbf{Comment 3:} \textit{The conclusion section appears twice; it should be removed, and the discussion section may be added. Authors must avoid such repetition.} 
+
+\noindent\textbf{Response and action taken:} We sincerely thank the reviewer for identifying this editorial error. The reviewer is correct that two sections were labeled ``Conclusion and Future Work'' and contained overlapping material. The duplicated section has been removed. We have also added a dedicated Discussion section before the final Conclusion and Future Work section.\\
+
+\noindent \textbf{Comment 4:} \textit{Comment on the generalizability of the proposed approach for other yoga activities.} 
+
+\noindent\textbf{Response and action taken:} We thank the reviewer for this suggestion. The revised manuscript distinguishes between generalization across participants, generalization across the evaluated poses, and generalization to completely unseen yoga activities. Although ZenMat is designed as a general multimodal framework, the current experimental evaluation is restricted to the 15 poses included in the dataset. Therefore, the reported results should not be interpreted as evidence of universal generalization to arbitrary yoga postures. We have explicitly acknowledged that additional experiments involving unseen poses, transitional movements, different practitioner experience levels, and wider variations in body morphology are required.\\
+
+\noindent \textbf{Comment 5:} \textit{Comparison with existing work is missing.} 
+
+\noindent\textbf{Response and action taken:} We thank the reviewer for this comment. In the revised version of the paper, we have added a comparison with the existing work as shown in Table~\ref{tab:yoga_comparison} (Table~[VI] in the manuscript). \\
+
+
+\begin{table*}[h]
+\centering
+\caption{Comparison of existing yoga pose recognition methods.}
+\label{tab:yoga_comparison}
+% \small
+% \setlength{\tabcolsep}
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{|lccc|} \hline
+\textbf{Paper} &
+\textbf{Model Architecture} &
+\textbf{Accuracy (\%)} &
+\textbf{No. of Classes} \\ \hline
+Mohiuddin et al.\cite{mohiuddin2026integrating}   & VGG16 with MediaPipe  & 96.09 & 16 \\
+%Meng and Liu \cite{meng2025yoga}      & Dual-structure CNN & Custom-Yoga 82   & 97.23 & 5 \\
+% Bera et al. \cite{bera2023fine}       & SYD-Net with patch-based attention & Yoga 82 & 97.29 & 82 \\
+%Paul and Damahe \cite{paul2026yoga}   & MobileNet + HPO + LSTM  & Custom-Yoga 82     & 97.97 & 6 \\
+Marasani et al. \cite{marasani2026enhancing}    & MoveNet + ResNet50  & 95.12 & 30 \\
+Thushara et al. \cite{thushara2026yogiformer}   & Transformer Based  & 90.91 & 16 \\
+Vallabhaneni et al. \cite{vallabhaneni2026hybrid} & Attention-based fusion & 96.10 & 82 \\
+Yadav et al. \cite{yadav2022yognet}      & Two-stream spatiotemporal network  & 96.31 & 20 \\
+Ashraf et al. \cite{ashraf2023yonet}     & Xception-inspired CNN &  94.91 & 5 \\
+Borthakur et al. \cite{borthakur2023yoga}  & Angle-based features + Extra Trees &  91.00 & 82 \\
+Wei et al. \cite{wei2023spatial} & Spatial-Temporal Self-Attention GCN &  93.83 & 10 \\
+Kou et al. \cite{kou2024image} & ResNet101 + VGG19 &  93.79 & 7 \\ 
+%Thushara et al. \cite{thushara2026visyoganet} & Dual-Attention Network & 98.24 & 10 \\
+
+Gupta et al.\cite{gupta2021yogahelp}       & CNN-based motion-sensor model & 92.40    & 12 \\\hline
+\textbf{ZenMat (Ours)} & \textbf{CNN--GRU}  & \textbf{97.10 }& \textbf{15} \\
+\hline
+\end{tabular}
+\end{table*}
+
+
+\noindent \textbf{Comment 6:} \textit{Volunteers' details should be added.} 
+
+\noindent\textbf{Response and action taken:} We thank the reviewer for this suggestion. The revised manuscript provides detailed information about the participants, including the number of participants, relevant demographic characteristics, yoga experience, recruitment procedure, number of sessions, and data collected. We have also clarified the distinction between the expert instructors used for expert reference/annotation and the volunteers involved in system evaluation.
+
+\pagebreak
+
+\begin{center}\label{s2}
+\noindent  \large{\textbf{Response to Reviewer \#2 Comments}}
+\end{center}
+
+\noindent \textbf{Comment 1:} \textit{The authors only include SVM and Naïve Bayes in the comparison; these are very weak baselines. No comparison with SOTA methods using deep learning yoga recognition works from references.}
+
+\noindent\textbf{Response and action taken:} We thank the reviewer for the valuable observation. In the revised manuscript, we have included the deep learning baselines for yoga recognition and human activity recognition~\cite{mohiuddin2026integrating, marasani2026enhancing, thushara2026yogiformer, vallabhaneni2026hybrid, yadav2022yognet, ashraf2023yonet, borthakur2023yoga, wei2023spatial, kou2024image, gupta2021yogahelp} as shown in Table~\ref{tab:yoga_comparison} (Table~[VI] in the manuscript). SVM and Na\"ive Bayes models are retained as classical baselines. Furthermore, the revised experiments include a direct comparison between the proposed CNN--GRU architecture and its CNN-only counterpart.\\
+
+
+
+\noindent \textbf{Comment 2:} \textit{Sections VI and VII both titled "Conclusion and Future Work" with overlapping content. This show very poor proof-reading by authors.} 
+
+\noindent\textbf{Response and action taken:} We sincerely thank the reviewer for identifying this error. The duplicated section has been removed, and the complete manuscript has been proofread to identify similar structural and formatting inconsistencies. A dedicated Discussion section has also been introduced before the conclusion.\\
+
+\noindent \textbf{Comment 3:} \textit{Abstract and results report 97.1\%, but Contribution-4 claim 94.2\% average accuracy. There is a contradiction.} 
+
+\noindent\textbf{Response and action taken:} We thank the reviewer for identifying this contradiction. The value of $94.2\%$ in Contribution~4 was inconsistent with the final reported experimental result. We have removed this inconsistent value and harmonized the manuscript around the verified final test accuracy. The revised manuscript consistently reports the verified test accuracy and F1-score throughout the abstract, contributions, results, discussion, and conclusion. \\
+
+\noindent \textbf{Comment 4:} \textit{Paper claims $<250$ ms latency in many places, but Section V-B9 say 0.5 seconds end-to-end. This contradiction reduces trust in the results.} 
+
+\noindent\textbf{Response and action taken:} We thank the reviewer and agree that the two values correspond to different processing stages but were not sufficiently distinguished in the manuscript. The revised manuscript explicitly separates: neural-network inference latency, sensor-to-inference latency, and complete sensor-to-feedback latency. If the measured CNN--GRU inference latency is below 250~ms while the complete sensing-to-feedback loop is approximately 0.5~s, the revised manuscript explicitly reports values with their definitions. The complete end-to-end latency includes sensor acquisition, communication, preprocessing, inference, decision-making, and feedback generation.\\
+
+\noindent \textbf{Comment 5:} \textit{The manuscript mentions 1500 test samples (100 per pose), but the matrix diagonal shows only 62–67 per class. Numbers do not add up.} 
+
+\noindent\textbf{Response and action taken:} We thank the reviewer for carefully checking the numerical consistency of the confusion matrix. The manuscript states that the dataset contains 10,000 samples with a 70/20/10 training/validation/test split. Therefore, the nominal test partition contains approximately 1,000 samples rather than 1,500. The confusion matrix contains approximately 66--67 samples per class, which is consistent with a test set of approximately 1,000 samples across 15 poses. The incorrect statement referring to 1,500 test samples and 100 samples per pose has therefore been removed.\\
+
+
+\noindent \textbf{Comment 6:} \textit{Authors do not show the contribution of each sensor modality (FSR, IMU, camera, biometric) separately. This distracts from the paper's multimodal claim.}
+ 
+
+\noindent\textbf{Response and action taken:} We thank the reviewer for the valuable suggestions. Since multimodal sensing is a central component of ZenMat, the revised manuscript explicitly quantifies the contribution of individual modalities in the ablation studies as shown in Table~\ref{tab:modality_ablation} (Table IV in the manuscript). \\
+
+\begin{table}[h]
+\centering
+\caption{Modality-wise Ablation Study of ZenMat}
+\label{tab:modality_ablation}
+\begin{tabular}{lccccc}
+\toprule
+Configuration & FSR & IMU & Camera & Biometric & Accuracy (\%) \\
+\midrule
+Biometric only        & $\times$ & $\times$ & $\times$ & $\checkmark$ & 60.2 \\
+Camera only           & $\times$ & $\times$ & $\checkmark$ & $\times$ & 89.4 \\
+IMU only              & $\times$ & $\checkmark$ & $\times$ & $\times$ & 76.8 \\
+FSR only              & $\checkmark$ & $\times$ & $\times$ & $\times$ & 72.5 \\
+Without biometric     & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\times$ & 95.2 \\
+Without camera        & $\checkmark$ & $\checkmark$ & $\times$ & $\checkmark$ & 84.7 \\
+Without IMU           & $\checkmark$ & $\times$ & $\checkmark$ & $\checkmark$ & 91.3 \\
+Without FSR           & $\times$ & $\checkmark$ & $\checkmark$ & $\checkmark$ & 93.1 \\
+Full multimodal model & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\checkmark$ & 97.1 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent \textbf{Comment 7:} \textit{Temporal GRU branch is highlighted, but no result demonstrates that GRU actually improve performance over CNN alone.} 
+
+\noindent\textbf{Response and action taken:} We thank the reviewer and agree with the comment. In the revised manuscript, we have included a direct comparison of CNN-only, SVM, Naive Bayes, and CNN--GRU under the same experimental conditions, as shown in Table~\ref{tab:models} (Table~III of the manuscript). \\
+
+\begin{table}[h]
+\centering
+\caption{Comparative performance of CNN-GRU, CNN, SVM, and Naïve Bayes classifiers.}
+\label{tab:models}
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Model} & \textbf{Accuracy (\%)} & \textbf{Precision (\%)} & \textbf{Recall (\%)} & \textbf{F1-score (\%)} \\
+\midrule
+CNN-GRU & 97.10 & 97.10 & 97.12 & 97.09 \\
+CNN     & 94.20 & 95.00 & 93.80 & 94.40 \\
+SVM     & 90.50 & 91.80 & 89.70 & 90.74 \\
+Naive Bayes & 84.00 & 85.50 & 82.50 & 83.97 \\ 
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+\noindent \textbf{Comment 8:} \textit{No standard deviation, no confidence intervals, no cross-validation reported.} 
+
+\noindent\textbf{Response and action taken:} We thank the reviewer for this observation. In the revised manuscript, we have reported the mean and standard deviation over repeated independent training runs. Where appropriate, 95\% confidence intervals are also reported. In addition, the revised manuscript explicitly describes the participant-level data-splitting strategy to reduce the risk of leakage between training and testing sets. \\
+
+\noindent \textbf{Comment 9:} \textit{Abstract mentions the CO2 sensor, but Section IV-A only lists MQ2 (gas/smoke sensor) and DHT22. The CO2 sensor is not actually present in the hardware.} 
+
+\noindent\textbf{Response and action taken:} We thank the reviewer for identifying this inconsistency in the description. The revised manuscript now reports only the sensors actually implemented in the prototype. If the prototype uses an MQ2 sensor, it is described as a gas-concentration/environmental sensor rather than as a dedicated CO$_2$ sensor. All incorrect references to a dedicated CO$_2$ sensor have been removed.\\
+
+\noindent \textbf{Comment 10:} \textit{The work involves 100 human participants and biometric data, but no Institutional Review Board approval or consent procedure is mentioned anywhere.} 
+
+\noindent\textbf{Response and action taken:} We thank the reviewer for this comment. We acknowledge that the manuscript did not adequately describe the ethical considerations and consent procedures associated with the study. The study was designed primarily for the technical evaluation of a sensor-based yoga-pose recognition and correction system, rather than for clinical diagnosis, treatment, or clinical-trial purposes. Participants were recruited voluntarily from the college yoga club and included students, staff, and faculty members. Data collection involved non-invasive measurements during routine yoga practice, without invasive interventions or experimental medical procedures. The participants performed the yoga poses under the guidance of 10 professional yoga instructors. These instructors served as expert references and were distinct from the 100 volunteers involved in the system evaluation. Informed consent was obtained from all participants before data collection. Furthermore, appropriate measures were followed to protect participants' privacy and confidentiality. Personal identifiers were kept confidential, and the participants' identities were not disclosed in the research outputs. Access to the collected data was restricted, and unauthorized disclosure or sharing of identifiable participant information was avoided. Regarding institutional oversight, the matter was discussed with the relevant institutional review body, and in-principle approval was granted to conduct the study under the non-invasive data-collection protocol. \\
+
+\noindent \textbf{Comment 11:} \textit{Authors call system ``privacy-preserving", but RGB wide-angle camera is a core component. This contradicts the claim against vision-based methods in Section II.} 
+
+\noindent\textbf{Response and action taken:} We thank the reviewer and agree with their comments. In ZenMat, we use an RGB camera, which should not be characterized as inherently privacy-preserving. We have therefore replaced unconditional claims of ``privacy preservation'' with a more precise description of the system's edge-processing architecture. The revised manuscript emphasizes that raw camera data can be processed locally on the edge device, thereby avoiding unnecessary transmission of raw video data. In addition, we have explicitly acknowledged camera-based privacy as a limitation of the current system. \\
+
+\noindent \textbf{Comment 12:} \textit{The reproducibility of the reported results is an issue as the authors didn't provide the source code of the proposed method.} 
+
+\noindent\textbf{Response and action taken:} We thank the reviewer for the valuable suggestion. In the revised manuscript, we have added more implementation information, including model architecture, preprocessing, training configuration, hyperparameters, data partitioning, inference configuration, and evaluation procedures. Where permitted by the data and institutional constraints, the source code and experimental configuration will be made available through a public repository or supplementary material. If participant data cannot be publicly released due to ethical or privacy restrictions, this limitation is explicitly stated, and the implementation required to reproduce the reported computational experiments is provided to the extent possible.\\
+
+\pagebreak
+
+\begin{center}\label{s3}
+\noindent  \large{\textbf{Response to Reviewer \#3 Comments}}
+\end{center}
+
+\noindent \textbf{Comment 1:} \textit{Explain in more detail how the flattening of the data was done after the CNN prior to the application of the GRU.}
+
+\noindent\textbf{Response and action taken:} We thank the reviewer for this comment. The revised manuscript explicitly describes transforming the spatial CNN representation into a temporal representation before the GRU. For each input frame, the CNN produces a feature representation: $F_t \in \mathbb{R}^{H \times W \times C}$. The spatial representation is transformed into a feature vector: $x_t = \operatorname{Flatten}(F_t)$, the resulting feature vector is used as the representation of the $t$-th temporal observation. The sequence is represented as: $X = [x_1,x_2,\ldots,x_T]$ for a temporal window. The sequence is then processed by the GRU: $H_{1:T} = \operatorname{GRU}(X)$. The temporal representation is subsequently provided to the pose-classification and correction branches. In the revision, we have added the exact feature dimensions and explicitly specified the temporal window length used in the implementation.\\
+% \textcolor{blue}{We thank the reviewer for this comment. The revised manuscript explicitly describes the transformation of the spatial CNN representation into a temporal representation before the GRU. For each input frame, the final CNN layer produces a feature representation $F_t \in \mathbb{R}^{6 \times 4 \times 256}$. This spatial representation is flattened into a 6144-dimensional feature vector as $x_t = \operatorname{Flatten}(F_t) \in \mathbb{R}^{6144}$, which represents the $t$-th temporal observation. For a temporal window of $T$ frames, the flattened features are arranged as $X = [x_1,x_2,\ldots,x_T] \in \mathbb{R}^{T \times 6144}$. The resulting sequence is then processed by the GRU with 128 hidden units as $H_{1:T} = \operatorname{GRU}(X)$ to capture temporal dependencies. The resulting temporal representation is subsequently provided to the pose-classification and correction branches. In the revised manuscript, we have explicitly included the CNN feature dimensions, the resulting flattened feature dimension, and the temporal sequence representation before the GRU.}
+
+\noindent \textbf{Comment 2:} \textit{Provide details of the positioning of the camera and the biometric sensor.} 
+
+\noindent\textbf{Response and action taken:} We thank the reviewer and agree that physical sensor positioning is important for reproducibility. In the revision, we explicitly describe the camera height, distance from the mat, orientation, field of view, resolution, and frame rate. Additionally, we have added the position and attachment of the biometric sensor. It includes the placement on the participant, sampling characteristics, and synchronization with the other sensor streams. A dedicated Fig.~\ref{fig11} (Fig. 5 in the manuscript) of the experimental setup has been added to illustrate the physical configuration.\\
+
+\begin{figure}[h] 
+\centering
+\includegraphics[width=10.8cm]{Thms26img23.pdf}
+\caption{Experimental setup and sensor positioning of ZenMat.}
+\label{fig11}
+\end{figure}
+
+
+\noindent \textbf{Comment 3:} \textit{With the human having a large amount of variability, how do you decide on how much variability can be accepted for the yoga pose? Especially when a person is having a difficult time and starts to sway?} 
+
+\noindent\textbf{Response and action taken:} We thank the reviewer for this comment. In the revision, we use tolerance-based pose assessment. The deviation from the reference configuration is calculated as: $e_j = \left| \theta_j-\theta_j^{\mathrm{ref}} \right|$, for a joint angle $\theta_j$. The joint is considered within the acceptable range if $e_j \leq \tau_j$, where $\tau_j$ represents the joint-specific tolerance. Additionally, the system accounts for temporal persistence to avoid triggering corrections in response to brief natural movements or temporary balance fluctuations. A correction is triggered when the deviation exceeds the corresponding threshold for a predefined duration or exceeds a higher corrective threshold.  \\
+
+\noindent \textbf{Comment 4:} \textit{Provide a figure for The body- space is mapped onto an 8×6 grid, resulting in 48 zones, with specific regions assigned to body parts—feet (A1–B3), hips (C4–D5), and hands (E6–F8). This is to provide more information for the reader to understand better.} 
+
+\noindent\textbf{Response and action taken:} We thank the reviewer for this valuable suggestion. In the revision, we have changed Fig.~\ref{fig10}(Figure~11 in the revised paper) to explicitly illustrate the \(8\times6\) spatial grid, the 48 zones, and their association with the body regions. We can identify the feet region (A1–B3), hip region (C4–D5), and hand region (E6–F8), and visually illustrate how the error vectors are computed in each region. Additionally, we have added grid labels and directional arrows to help readers understand the relationship between the spatial zones, body parts, and alignment deviations. In the revision, we have updated the text in Section V-B(3), Alignment Error Vector Field, to explicitly explain the grid-based representation and the interpretation of vector magnitude and direction. \\
+
+
+\begin{figure}[h] 
+\centering
+\includegraphics[width=10.8cm]{Figure10.png}
+\caption{Alignment error vector field for the Warrior II yoga pose, illustrated using the human silhouette and an ($8\times6$) body-space grid. Each arrow represents the displacement between the actual and reference positions, with its orientation indicating the direction of the error. The highlighted regions identify the feet (A1–B3), hips (C4–D5), and hands (E6–F8). }
+\label{fig10}
+\end{figure}
+
+
+\noindent \textbf{Comment 5:} \textit{For the alignment error vector field, please provide more information about how the source and resulting X and Y were selected.
+Was this only performed for the 150 Warrior II poses? Were they also calculated for the other poses?} 
+
+\noindent\textbf{Response and action taken:} We thank the reviewer for this comment. We have revised the manuscript to explicitly describe the source and reference coordinates, as well as the procedure used to obtain the resulting error vectors. For each spatial zone, the observed coordinates $(x_{\mathrm{actual}},y_{\mathrm{actual}})$ are obtained from the detected locations during execution. Next, the corresponding coordinates $(x_{\mathrm{ideal}},y_{\mathrm{ideal}})$ are obtained from the expert-defined reference pose. Both sets of coordinates are represented in the same two-dimensional body-space coordinate system. The displacement components are therefore calculated as:
+\begin{equation}
+\Delta x=x_{\mathrm{actual}}-x_{\mathrm{ideal}}, \qquad
+\Delta y=y_{\mathrm{actual}}-y_{\mathrm{ideal}}.
+\end{equation}
+
+The magnitude and direction of the resulting alignment-error vector are then calculated as
+\begin{align*}
+M = \sqrt{(\Delta x)^2+(\Delta y)^2}, \theta = \operatorname{atan2}(\Delta y,\Delta x),
+\end{align*}
+where the $atan2(\cdot,\cdot)$ function takes two arguments: the vertical displacement first and the horizontal displacement second. Thus, the resulting vector originates at the ideal/reference location and points toward the observed location, with its direction indicating the postural deviation and its magnitude the extent of the deviation.
+
+Furthermore, the Alignment Error Vector Field reported in the manuscript is specifically calculated using 150 attempts of the Warrior~II pose. Warrior~II is selected as the representative pose for this spatial analysis because it provides sufficiently separated hand, hip, and foot regions, allowing localized alignment deviations to be visualized. The same vector-field analysis is not independently performed for the remaining yoga poses. \\
+
+
+\noindent \textbf{Comment 6:} \textit{How did you come up with the pose categories of balance, backbends, standing, restorative, and core?} 
+
+\noindent\textbf{Response and action taken:} We thank the reviewer for this suggestion. The revised manuscript explicitly states that these categories are used for visualization and interpretation rather than as learned output classes of the CNN. The categories are assigned according to the primary biomechanical characteristics of the evaluated poses. For example, poses requiring substantial single-leg or support stability are grouped under balance-oriented poses, while low-intensity/static poses are grouped under restorative poses. Table~\ref{tab31} (Table~II in the revised manuscript) has been added to explicitly map each of the 15 poses to its corresponding category.\\
+
+\begin{table}[h]
+\centering
+\caption{Descriptive categories of the 15 evaluated yoga poses.}
+\label{tab31}
+\footnotesize
+\begin{tabular}{ll}
+\toprule
+\textbf{Category} & \textbf{Yoga poses} \\ 
+\midrule
+\textbf{Balance} & Tree Pose, Warrior III, Crow Pose \\
+\textbf{Backbends} & Cobra, Bridge \\
+\textbf{Standing} & Warrior I, Warrior II, Mountain Pose, Triangle Pose \\
+\textbf{Restorative} & Child's Pose, Seated Forward Bend, Pigeon Pose \\
+\textbf{Core} & Plank, Boat Pose, Downward Dog \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent \textbf{Comment 7:} \textit{For the wristband data visualization, just because the temperature and heart rate varied between the poses does not validate the system's ability to monitor the exertion levels. To validate, it must be related to VO2 max or the person's perceived exertion rating (RPE).} 
+
+\noindent\textbf{Response and action taken:} We thank the reviewer for this comment. We agree that the manuscript has the interpretation of the physiological measurements using variations in heart rate and temperature as validation of exertion monitoring. The revised manuscript reports the corresponding relationship between physiological measurements and RPE if an independent perceived-exertion measure is available. Further, if VO$_2$ measurements are unavailable, we explicitly state that the study does not provide VO$_2$-based validation of exertion. Thus,  the physiological measurements are now described as contextual physiological monitoring rather than as definitive validation of exertion estimation. \\
+
+
+\noindent \textbf{Comment 8:} \textit{There is no information on how the person uses the system. Also, there is no information on how the feedback is provided. If neither of these is provided, the title should highlight that the research involves validating and testing the system for Real-time pose correction and potential feedback from multimodal sensors.} 
+
+\noindent\textbf{Response and action taken:} We thank the reviewer for this comment. In the revised manuscript, we provide a detailed description of the user interaction and feedback loop.
+A typical session comprises the following steps. The user logs into the system, selects a yoga routine, and positions themselves on the smart mat. The system then performs sensor calibration and synchronizes the sensor streams with the camera frames. First, the user begins the selected pose, and the learning framework detects the pose to estimate its correctness. Next, persistent posture deviations are identified based on the defined correction criteria, and appropriate corrective feedback is generated. Further, the feedback is delivered through the available audio, LED, and dashboard interfaces. Finally, the system summarizes the recorded performance and session-level metrics for subsequent review. The feedback generation process is explicitly described as: $\text{Detected Error} \rightarrow \text{Error Type}
+\rightarrow \text{Correction Message} \rightarrow \text{Output Channel}.$ For example, an uneven pressure distribution may result in a balance-related correction, while a persistent joint-angle deviation may result in a joint-specific correction message.\\
+
+
+\bibliographystyle{ieeetr}
+\bibliography{reference}
+
+
+\end{document}

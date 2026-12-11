@@ -1,0 +1,112 @@
+\documentclass[10pt,onecolumn,cspaper,compsoc]{IEEEtran}
+\usepackage[margin=0.58in]{geometry}
+\usepackage{amssymb,amsmath,amsthm}
+\usepackage{array,booktabs,multirow}
+\usepackage[table]{xcolor}
+\usepackage{pifont}
+\usepackage{hyperref}
+
+\renewcommand{\baselinestretch}{0.98}
+\setlength{\parskip}{1.7pt}
+\setlength{\parindent}{0pt}
+\renewcommand{\tablename}{Rebuttal Table}
+
+% Color toggle:
+% Since review_response.docx did not contain RefurbTrust's rebuttals,
+% responses are rendered in standard plain formatting (#1).
+% Change {#1} to {\textcolor{red}{#1}} to highlight all responses in red.
+\newcommand{\respcolor}[1]{#1}
+
+\begin{document}
+
+\begin{center}
+{\LARGE \textbf{Author Rebuttal and Review Response Letter}}\\[2pt]
+\small \textbf{Response to AAAI-27 Phase-1 Reviews (AAMAS-27 Fast Track)} \quad|\quad \textbf{ID:} 43394\\[1pt]
+\textbf{Title:} \textit{RefurbTrust: A Trustworthy Multimodal AI Framework for Refurbished Products Prices}
+\end{center}
+\vspace{0.10cm}
+
+\noindent \textbf{Response to Chairs and Reviewers:}
+\respcolor{The authors sincerely thank the Program Chairs, Area Chairs, and all Reviewers for their thoughtful and constructive feedback. Below, we address the exact rebuttal points raised across all three reviews and summarize the corresponding code, data, and experimental updates.}
+\vspace{0.08cm}
+
+% =====================================================================
+\begin{center}
+\textbf{\large Response to Reviewer \#1 (Program Committee fbXx)}
+\end{center}
+\vspace{0.05cm}
+
+\noindent \textbf{Rebuttal Point 1:} \textit{Please explain how cross-attention works with one image embedding and one text embedding. If token-level features were used in the code, please provide the exact tensor shapes and correct the equations.}\\
+\textbf{Response and action taken:} \respcolor{We sincerely thank the reviewer for identifying this issue. We replaced length-1 pooled embeddings with genuine query-dependent bidirectional cross-attention (\texttt{PatchTokenCrossAttentionNet}). Using frozen CLIP ViT-L/14, each image is encoded into $N_v = 49$ spatial patch tokens ($7\times 7$ pooled from $16\times 16$, shape $[B, 49, 768]$) and each listing text into $N_t = 32$ masked word tokens (shape $[B, 32, 768]$). Eight-head bidirectional cross-attention computes non-trivial $49\times 32$ and $32\times 49$ distributions with residual projections and masked pooling, eliminating scalar softmax collapse.}
+
+\noindent \textbf{Rebuttal Point 2:} \textit{Please clarify the full data split and calibration order. Was the validation set also used for conformal calibration? Was conformal calibration applied before or after ensemble averaging?}\\
+\textbf{Response and action taken:} \respcolor{We thank the reviewer for highlighting this guarantee requirement. We replaced the 70:15:15 split with a strictly disjoint 4-way stratified split: \textbf{60\% Train : 10\% Validation : 15\% Calibration : 15\% Test} per category, keeping Validation completely separate from the untouched Calibration set. We also corrected the calibration order in code and Figure~2: raw INR bounds from all $M=5$ ensemble heads are averaged \textbf{first} ($\bar{\mu}_1, \bar{\mu}_2$), and a single split-conformal quantile $\hat{Q}_{\text{ens}}$ is computed once and applied to the ensemble output.}
+
+\noindent \textbf{Rebuttal Point 3:} \textit{Please explain how the PICP values were calculated, especially for the Games category with only 120 samples. Were the results averaged across multiple splits? Please also report the number of test samples and covered samples for each category.}\\
+\textbf{Response and action taken:} \respcolor{We thank the reviewer for this critical check. We corrected a $10\times$ typographical scaling error in the original Table~1 (12 of 13 category counts carried a trailing 0---e.g., $12 \to 120$, $619 \to 6190$---while WM remained 473, matching the 5,605 raw scraped listings on disk) and removed 970 invalid/missing rows, yielding \textbf{4,635} verified pairs across 12 categories with fragmented games merged into \texttt{games\_entertainment} (488 listings; $n_{\text{cal}}=73, n_{\text{test}}=73$). Paper Table~3 reports exact single-split ratios ($N_{\text{cov}}/N_{\text{test}}$, e.g., $70/73 = 0.9589$), and Paper Table~4 reports all baselines plus side-by-side 5-split Mean$\pm$Std PICP (RefurbTrust $46/60$ runs, $12/12$ cat-means vs.\ Matched CQR $45/60$, $11/12$ and Concat $43/60$), alongside causal \textbf{5-MLP} ($10/12$, IS $12.80\text{M}$) and \textbf{1-Head X-Attn Only} ($12/12$, IS $5.80\text{M}$ $\to$ mixed ensemble $4.13\text{M}$) ablations.}
+
+\vspace{0.08cm}
+% =====================================================================
+\begin{center}
+\textbf{\large Response to Reviewer \#2 (Program Committee 79Ks)}
+\end{center}
+\vspace{0.03cm}
+
+\noindent \textbf{Rebuttal Point 1:} \textit{Are independent data used to tune $\delta$ and to compute the final conformal quantile? Please give the exact sample counts and the order of training, ensemble aggregation, and conformalization.}\\
+\textbf{Response and action taken:} \respcolor{We thank the reviewer for raising this important question. Yes: under our disjoint 60:10:15:15 split (\textbf{2,782 Train / 464 Validation / 694 Calibration / 695 Test} total across 12 categories), Validation is held out strictly independently to verify our fixed $\delta = 0.00$, $15$-epoch hyperparameters without epoch-by-epoch early stopping or touching Calibration ($\mathcal{D}_{\text{cal}}$). Pipeline order: (1) train all $M=5$ heads on Train; (2) average raw INR predictions across all 5 heads on Calibration; (3) compute one $\hat{Q}_{\text{ens}}$; and (4) apply $\hat{Q}_{\text{ens}}$ once to averaged Test bounds.}
+
+\noindent \textbf{Rebuttal Point 2:} \textit{With 120 total examples, how is Eq.\ (6) implemented at 95\% coverage after a 70/15/15 split, where $n_{\text{cal}} \approx 18$? How are PICP values such as 0.9588 obtained from the stated test split?}\\
+\textbf{Response and action taken:} \respcolor{We thank the reviewer for catching this inconsistency. Consolidating into \texttt{games\_entertainment} (488 listings) yields $n_{\text{cal}}=73$ and $n_{\text{test}}=73$, giving a valid rank $\lceil 0.95 \times 74 \rceil = 71 \le 73$. Every category now satisfies $\lceil 0.95(n_{\text{cal}}+1) \rceil \le n_{\text{cal}}$ (smallest \texttt{cycle}: $n_{\text{cal}}=28$, rank $=28$). Exact counts ($N_{\text{cov}}/N_{\text{test}}$) eliminate fractional anomalies, and 5-split evaluation (seeds 42--46) achieves Mean $\text{PICP}=0.9699$ across all 12/12 categories ($0.9525$--$0.9917$, zero categories at $1.0000$).}
+
+\noindent \textbf{Rebuttal Point 3:} \textit{Do Eqs.\ (1)--(2) actually operate on length-one pooled CLIP embeddings, as stated, or on token/patch sequences in the implementation? If length one, where does query-dependent attention arise?}\\
+\textbf{Response and action taken:} \respcolor{We thank the reviewer for identifying this discrepancy. Eqs.\ (1)--(2) now explicitly operate on unpooled token sequences ($49$ visual patches and $32$ text tokens) inside \texttt{PatchTokenCrossAttentionNet}, producing genuinely query-dependent cross-modal attention weights rather than scalar 1.0 weights.}
+
+\noindent \textbf{Rebuttal Point 4:} \textit{Does CQR use two completely separate networks or a matched shared backbone with two output quantiles? Please reconcile the claim that only the loss differs with the later claim of $2\times$ parameter/training cost.}\\
+\textbf{Response and action taken:} \respcolor{We thank the reviewer for noting this mismatch. We harmonized our CQR baseline to use the \textbf{exact same 5-head single-backbone architecture} with dual quantile outputs ($1\times$ parameter count, changing only Pinball vs.\ Tube Loss) and removed the obsolete $2\times$ complexity claim.}
+
+\noindent \textbf{Rebuttal Point 5:} \textit{Please reconcile the unimodal-coverage discussion with the reported values. Also, how should the width/Interval-Score trade-off be interpreted, given that TL+CR is narrower in 11/13 multimodal categories while CQR has a lower Interval Score in 8/13?}\\
+\textbf{Response and action taken:} \respcolor{We thank the reviewer for this insightful comment. We re-ran Text-Only and Image-Only 5-head ensembles across all 12 categories and aligned our ablation text with Paper Table~3 (summarized in Rebuttal Table~\ref{tab:summary}): Text-Only fails 95\% coverage on \texttt{games\_entertainment} ($0.9452$) and Image-Only fails on \texttt{cycle} ($0.8966$) and \texttt{flat} ($0.9375$), whereas Multimodal RefurbTrust passes 12/12 categories with the lowest Mean CWC ($1.0172$). We explicitly discuss the NMPIW-vs.-IS trade-off, narrow our novelty claims to refurbished pricing with patch cross-attention, and cite Han et al.\ (2020), Bose et al.\ (2024), Pearce et al.\ (2018), and Rossellini et al.\ (2024).}
+
+\vspace{0.08cm}
+% =====================================================================
+\begin{center}
+\textbf{\large Response to Reviewer \#3 (AI Reviewer)}
+\end{center}
+\vspace{0.03cm}
+
+\noindent \textbf{Rebuttal Point 1 (Quality Trade-off \& Games NMPIW [W1]):} \textit{The headline empirical conclusion obscures a width-vs.-Interval-Score trade-off, and Games has NMPIW 1.9183 (wider than the target range).}\\
+\textbf{Response and action taken:} \respcolor{We thank the reviewer for this rigorous assessment. On the cleaned \texttt{games\_entertainment} split, NMPIW drops by \textbf{67.5\%} ($1.9183 \rightarrow 0.6238$, $\text{PICP}=70/73=0.9589$), beating Matched CQR on both NMPIW ($0.6238$ vs.\ $0.9310$) and Interval Score ($52,193$ vs.\ $70,341$). Across all 12 categories, we transparently state the trade-off: CQR yields narrower intervals on skewed categories (\texttt{cars}, \texttt{flat}, \texttt{cycle}) but under-covers 3/12 categories (\texttt{cycle} $0.9310$, \texttt{flat} $0.9375$, \texttt{mobiles} $0.9318$), whereas RefurbTrust achieves $\ge 95\%$ empirical coverage across all 12/12 categories.}
+
+\noindent \textbf{Rebuttal Point 2 (CWC Consistency, Ordered Bounds \& Protocol [W2--W5, M1--M6]):} \textit{CWC in Fig.\ 3(c) disagrees with $\text{CWC}=\text{NMPIW}$ when $\text{PICP}\ge 0.95$; unconstrained bounds allow $\mu_1 > \mu_2$; Table~3 units, Eq.\ (9) normalization, metric count, and Table~2 log-means require correction.}\\
+\textbf{Response and action taken:} \respcolor{We thank the reviewer for catching every mathematical detail. Alongside $49\times 32$ cross-attention and disjoint 60:10:15:15 conformal ordering, we structurally enforced $\mu_2 = \mu_1 + \text{Softplus}(w) + 10^{-4}$ across all models (zero bound inversions), fixed CWC and regenerated Fig.~3(c) ($\text{CWC}=\text{NMPIW}$ whenever $\text{PICP}\ge 0.95$), updated Fig.~3(b) to dimensionless NMPIW, normalized $\sigma_{\text{model}}$ (revised Eq.~10) by $N_{\text{test}}$, corrected Table~2 empirical log-price means, updated $130 \rightarrow 120$ ensemble networks, and fixed ``three metrics'' $\rightarrow$ ``four metrics.''}
+
+\noindent \textbf{Rebuttal Point 3 (Baselines, Citations \& Marketplace Scope [W6, S1--S4]):} \textit{Add concatenation/point-conformal baselines, cite Ma et al.\ (2021) and Sesia \& Romano (2021), harmonize price terminology, and discuss temporal/seller splits and subgroup/noise robustness.}\\
+\textbf{Response and action taken:} \respcolor{We thank the reviewer for these valuable additions. We benchmarked \texttt{Point Reg + Conformal} and \texttt{Concatenation + Conformal}, cited Ma et al.\ (2021) and Sesia \& Romano (2021), standardized the target to \textit{Asking Resale Price}, discussed temporal/seller drift limitations, and added \textbf{Paper Table~7} evaluating exact Table~3 models: Budget/Mid/Premium terciles achieve \textbf{98.74\% / 100.0\% / 95.22\%} coverage, and micro coverage holds at \textbf{98.13\%} (40\% visual noise), \textbf{97.41\%} (50\% text drop), and \textbf{97.84\%} (30\% combined noise, Mean NMPIW $+1.6\%$--$2.3\%$).}
+
+\vspace{0.05cm}
+\begin{table}[ht!]
+\centering
+\caption{Summary Across All 12 Cleaned Categories (695 Test Listings, $\alpha=0.05$, $\delta=0.00$).}
+\label{tab:summary}
+\footnotesize
+\renewcommand{\arraystretch}{1.05}
+\begin{tabular}{llcccc}
+\toprule
+\textbf{Setting} & \textbf{Method} & \textbf{Cats $\ge 95\%$} & \textbf{Mean PICP} & \textbf{Mean NMPIW} & \textbf{Mean CWC ($\downarrow$)} \\
+\midrule
+Multimodal & Point Reg + Conformal & 10 / 12 & 0.9842 & 1.0182 & 1.3202 \\
+Multimodal & Concatenation + Conformal & 10 / 12 & 0.9773 & 0.8503 & 1.2211 \\
+Multimodal & CQR Ensemble (Matched Backbone) & 9 / 12 & 0.9746 & \textbf{0.8471} & 1.4248 \\
+Multimodal & 5-MLP Homogeneous (No Cross-Attn) & 10 / 12 & 0.9753 & 1.3506 & 2.7637 \\
+\textbf{Multimodal} & \textbf{RefurbTrust (Proposed TL+CR)} & \textbf{12 / 12} & \textbf{0.9823} & 1.0172 & \textbf{1.0172} \\
+\midrule
+Text-Only & TL+CR (RefurbTrust) / CQR & 11 / 12 \;/\; 11 / 12 & 0.9831 \;/\; 0.9841 & 1.2011 \;/\; 0.9125 & 1.3070 \;/\; 1.1276 \\
+Image-Only & TL+CR (RefurbTrust) / CQR & 10 / 12 \;/\; 10 / 12 & 0.9781 \;/\; 0.9819 & 1.0495 \;/\; 0.8868 & 2.4114 \;/\; 1.2576 \\
+\midrule
+5-Split (60 runs) & CQR / Concatenation (42--46) & 45/60 (11/12) \;/\; 43/60 & 0.9659 \;/\; 0.9678 & 0.9328 \;/\; 0.9689 & 18.02 \;/\; 2.11 \\
+\textbf{5-Split (60 runs)} & \textbf{RefurbTrust (TL+CR, 42--46)} & \textbf{46/60 (12/12)} & \textbf{0.9699} & 1.1472 & 3.80 (2.21 mult) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\end{document}

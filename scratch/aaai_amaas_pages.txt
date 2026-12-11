@@ -1,0 +1,1161 @@
+
+--- PAGE 1 ---
+RefurbTrust: A Trustworthy Multimodal AI Framework for
+Refurbished Products Prices
+Anonymous submission
+Abstract
+The rapid growth of refurbished product marketplaces has
+created a pressing need for trustworthy automated pricing.
+Existing multimodal pricing models estimate a single price
+rather than indicating prediction reliability, despite the un-
+certainty arising from heterogeneous product conditions and
+noisy visual and textual descriptions. We propose Refurb-
+Trust, a multimodal, uncertainty-aware framework that pre-
+dicts calibrated asking resale price intervals rather than point
+estimates, enabling transparent, risk-aware pricing decisions.
+RefurbTrust employs frozen CLIP ViT-L/14 vision–language
+encoders with a token-level bidirectional cross-attention fu-
+sion module over 49 spatial image patches and 32 masked
+text tokens (paired with four pooled-feature MLP heads in
+a five-member deep ensemble) to model images and textual
+descriptions jointly. To directly optimize prediction intervals,
+we adopt bound-ordered Tube Loss in category-standardized
+log-price space, which jointly estimates the lower and up-
+per interval bounds within a single objective, and combine it
+withconformalrecalibrationensemble-firstmeanaggregation
+across all five heads with post-hoc split-conformal calibra-
+tion on strictly untouched calibration data to provide finite-
+samplecoverageguarantees.Tofacilitateresearchontrustwor-
+thy pricing for refurbished products, we curate a large-scale
+verified multimodal dataset containing 51,783 4,635 product
+listings (audited from 5,605 raw scraped entries) spanning
+13 12 categories, each paired with an image, a textual de-
+scription, and a market listed asking price. Extensive experi-
+ments across multimodal, image-only, and text-only settings,
+alongside point-regression conformal, concatenation confor-
+mal, and parameter-matched (1×) conformalized quantile re-
+gression (CQR) baselines, demonstrate that RefurbTrust con-
+sistently achieves well-calibrated 95% prediction intervals
+on 12/12 categories (mean PICP = 0.9823, mean CWC
+= 1.0172; verified across five random splits at mean PICP
+= 0.9699) with narrower intervals and competitive or su-
+perior Interval Scores compared with conformalized quantile
+regression.whileCQRdropsbelownominalcoverageonthree
+categories (mean CWC = 1.4248). We further characterize
+the width-versus-Interval-Score trade-off between joint Tube
+Loss and pinball-based CQR across heterogeneous price dis-
+tributions.
+This is an anonymized submission for review purposes only. Dis-
+tribution, citation, or public sharing of this manuscript is strictly
+prohibited. Copyright and publication details will appear in the
+final version if accepted.
+Predicted Price 20K, Actual 32K
+Predicted Price 20K, Actual 32K
+6.5" display
+128GB Storage
+Good condition
+Double-door
+Includes warranty
+Fair condition
+55" UHD display
+Includes stand
+Like new
+Predicted Price 20K, Actual 32K
+Predicted Price 35K-40K
+Predicted Price 42K-48K
+Predicted Price 30K-35K
+30K 35K32K
+42K 48K45K
+35K 40K38K
+Point-Wise Prediction Interval Prediction (Ours)
+Figure1:Illustrationofanexampledemonstratinghowtrust
+can be established using the proposed interval-based frame-
+workforlistedaskingresaleprices,incontrasttopoint-based
+price prediction.
+Introduction
+Refurbished Product (RFP) marketplaces have emerged as a
+cost-effective and sustainable alternative to purchasing new
+devices, offering consumers access to electronics, vehicles,
+and household appliances at low prices (Sluijterman, Cator,
+andHeskes2024).However,pricingrefurbishedproductsre-
+mainschallengingduetosubstantialuncertaintyarisingfrom
+heterogeneousproductconditions,incompleterefurbishment
+histories, and noisy or ambiguous multimodal information,
+such as product images and textual descriptions (Lai et al.
+2021).Unlikenewproductswithstandardizedspecifications,
+refurbisheditemsoftenexhibitlargevariationsinrepairqual-
+ityandremaininglifespan,makingaccurateandreliablepric-
+ing uncertain (Fathalla et al. 2020; Han et al. 2021).
+Such uncertainties impose a direct cost on both parties in
+atransaction.Abuyerwhocannotjudgewhetheraquoted
+askingpriceisfairwillassumeitisinflated.Asellerwho
+cannot justify an asking price will be doubted for the
+samereason.Throughoutthiswork,weexplicitlydefinethe
+predictiontargetasthe seller-listed asking resale pricerather
+than settled transaction value or intrinsic fair-market value;
+accordingly,acalibrated95%predictionintervalboundsthe
+range of plausible marketplace asking prices observed for
+
+--- PAGE 2 ---
+comparable refurbished listings. The result is a market in
+which neither side can transact with confidence, and this
+mutual distrust is among the strongest barriers to the growth
+of the sector.
+Refurbishment is one of the most effective and immedi-
+ately available strategies to reduce electronic waste, extend
+productlifetimes,andcurbtheresourceconsumptionofnew
+manufacturing.Eachdeviceresoldsuccessfullypreventsone
+unit from entering the waste stream and eliminates the need
+to produce a replacement. It contributes directly to sustain-
+able consumption and production. These benefits, however,
+are realized only when consumers choose refurbished over
+new, and that choice rests substantially on whether the of-
+fered price appears credible. A model that outputs a single
+price with no measure of its own reliability cannot provide
+this credibility, whereas one that reports a range containing
+thetruepricewith95%confidencegivesbothpartiesatrans-
+parent, quantifiable basis for negotiation. Trustworthy price
+prediction is therefore not a desirable enhancement to refur-
+bished marketplaces but a prerequisite for their expansion.
+However,mostexistingapproaches(BergmannandFeuer-
+riegel 2025; Jin 2021) to automated product pricing, includ-
+ingrecentmultimodallearning-basedmethods,formulatethe
+task as a point-estimation problem, predicting a single price
+for each product. While such models may achieve low aver-
+ageerror,theyfailtoquantifyuncertaintyandfrequentlypro-
+duce overconfident predictions, particularly in the presence
+ofdatasparsity,outliers,ordistributionalshift.Inreal-world
+refurbished marketplaces, these limitations reduce user trust
+and can lead to poor decision-making for both buyers and
+sellers, as a single predicted price provides no indication of
+reliability or risk (Sluijterman, Cator, and Heskes 2024).
+Fromapracticalandtrustworthinessperspective,price
+interval prediction offers a more suitable alternative. In-
+stead of a single value, interval-based models predict a
+range that contains the true price with high confidence
+(e.g., 95%), thereby explicitly communicating uncertainty
+and enabling risk-aware decision-making. For buyers, price
+intervals convey more trust in the valuation; for sellers and
+platforms, they provide a mechanism to manage pricing risk
+andmarketvolatility.Despitetheseadvantages,intervalpre-
+diction has received limited attention in multimodal pricing
+literature. Figure 1 presents an example scenario highlight-
+ingthelimitationsofpoint-basedpricepredictionintheRFP
+anddemonstratesinterval-basedframeworkestablishestrust.
+Motivatedbythis,wedevelopRefurbTrust,atrustworthy
+multimodal AI framework for refurbished product pricing,
+aimingtostrengthenmutualtrustinrefurbishedmarketplaces
+for their continued growth. The following are the salient
+contributions made in the RefurbTrust:
+(i) RFP Multimodal Dataset:- For the RefurbTrust, we
+first construct a new large-scale verified dataset of re-
+cent 51,783 4,635 RFP listings (audited from 5,605 raw
+scraped records with corrupt images, invalid prices, and
+duplicates removed) spanning 13 12 product categories,
+whereeachinstanceisassociatedwithaproductimage,a
+textual description, and a listed asking price. The recent
+and category-wise listing of the RFPs is essential to Re-
+furbTrust: recency keeps the learned valuations aligned
+withprevailingmarketconditions,whilecategorybreadth
+enables category-aware uncertainty modeling, leading to
+better-calibrated, relevant price intervals.
+(ii) A token-level cross-attention multimodal framework
+forpriceintervalprediction:-OurRefurbTrustframe-
+workemploysafusionarchitecturethatcomputes8-head
+bidirectionalattentionbetweenvisualandtextualembed-
+dings 49spatialCLIPvisualpatchtokensand 32masked
+word tokens prior to prediction, allowing the model to
+reason jointly across localized visual regions and textual
+attributesratherthanmerelyconcatenatingthem.Byper-
+formingcontrolledablationsonimage-onlyandtext-only
+variantsaswellaspoint-regressionconformalandsimple
+concatenation conformal baselines, we further quantify
+the contribution of multimodal cross-attention fusion to
+the quality of the resulting price intervals.
+(iii) Bound-orderedTubeloss-basedUncertaintyQuantifi-
+cation with ensemble-first conformal calibration:- In
+RefurbTrust framework, we employ adapt the Tube loss
+function (Anand, Bandyopadhyay, and Chandra 2026)
+with positive Softplus width parameterization in stan-
+dardized log-price space for simultaneous estimation of
+orderedboundsofthepredictionintervalinadistribution-
+free setting, without requiring separate networks per
+bound. The simultaneous estimation of both quantile
+bounds via Tube loss in the RefurbTrust framework not
+onlysimplifiestheoverallneuralarchitecturepipelinebut
+alsohelpsobtainatighterpriceintervalthroughrecalibra-
+tion. Crucially, to preserve valid finite-sample exchange-
+ability, RefurbTrust first aggregates predictions across a
+mixedfive-memberensemble(4MLPs+ 1cross-attention
+head) and then applies a single post-hoc split-conformal
+calibration step (Vovk, Gammerman, and Shafer 2005;
+Angelopoulos and Bates 2021) on a strictly held-out cal-
+ibration split (60 : 10 : 15 : 15). Further, RefurbTrust
+decouples epistemic uncertainty from the interval esti-
+mate itself, quantifying it through the test-normalized
+spread across ensemble members (Lakshminarayanan,
+Pritzel, and Blundell 2017) and thereby distinguishing
+uncertainty arising from model limitations.
+(iv) Comprehensive evaluation and practical impact:- We
+evaluate RefurbTrust on 13 12 refurbished product cat-
+egories under three input settings (multimodal, image-
+only,andtext-only)usingfouruncertaintymetrics:PICP,
+MPIWNMPIW,CoverageWidth-basedCriterion(CWC)
+(Khosravi et al. 2011), and IS (Interval Score) (Win-
+kler 1972). Across most categories, the proposed cross-
+attention fusion with Tube Loss achieves tighter, well-
+calibrated 95% prediction intervals than conformalized
+quantileregression(CQR)(Romano,Patterson,andCan-
+des 2019), while employing a simpler end-to-end frame-
+work.Acrossall12/12categories,RefurbTrustistheonly
+evaluatedmultimodalmethodachieving ≥ 95%testcov-
+erage(meanPICP = 0.9823,meanCWC = 1.0172,veri-
+fiedoverfiveindependentsplitsatmeanPICP = 0.9699),
+whereas parameter-matched (1×) CQR falls below 0.95
+on three categories (mean CWC = 1.4248), concatena-
+
+--- PAGE 3 ---
+tion fails on two (mean CWC = 1.2211), and point-
+regressionconformalfailsontwo(meanCWC = 1.3202).
+We also report a transparent width-versus-IS compari-
+son, showing CQR’s narrower widths on 8/12 categories
+againstRefurbTrust’ssuperiorworst-casecalibrationand
+lowerISonBikes,Books,GameEnt.,Mobiles,andWM.
+Instead of providing a single point estimate, RefurbTrust
+outputs reliable asking-price intervals that better cap-
+turepredictionuncertainty,enablingbuyersandsellersto
+make more informed and trustworthy pricing decisions.
+Related Work
+Price Prediction for RFP Price prediction for second-
+handandRFPshasreceivedincreasingattentionduetouncer-
+taintiesarisingfromvariableproductconditions,incomplete
+sellerinformation,anddynamicmarketbehavior.Earlydeep
+learning approaches focused on end-to-end price prediction
+forsecond-handitemsusingvisualcues(Fathallaetal.2020).
+Thislineofworkwasextendedthroughpricesuggestionsys-
+tems for online second-hand marketplaces, which incorpo-
+rated historical transaction data (Han et al. 2021).
+More recent studies adopted multimodal learning to bet-
+ter capture heterogeneous information in product listings,
+showing that combining textual and visual features yields
+superior performance compared to unimodal models (Han
+et al. 2020). Beyond second-hand markets, price prediction
+has also been explored in broader e-commerce and used-car
+domains, where learning models address challenges such as
+pricedispersionandheteroscedasticity(Jiang2024;Hankar,
+Birjali, and Beni-Hssane 2022). However, existing methods
+focus on point estimation and do not explicitly model pre-
+dictive uncertainty, limiting for real-world RFP pricing.
+Multimodal Price Prediction and Feature Fusion Sev-
+eral works integrate visual, textual, and categorical fea-
+tures within unified deep learning frameworks, demonstrat-
+ing that multimodal fusion consistently outperforms uni-
+modal models (Redwan et al. 2025). Generic multimodal
+pricingapproachesfurtherconfirmtheeffectivenessofcom-
+bining image and text representations for regression-based
+pricing, while adaptive multimodal models in related do-
+mains (Zehtab-Salmasi et al. 2023). Models trained to align
+visual and textual representations with natural-language su-
+pervision exhibit strong transferability across downstream
+tasks (Radford et al. 2021).
+Uncertainty-Aware Multimodal Regression and Predic-
+tion Intervals Prior uncertainty quantification research
+spans evidential regression, ensembled prediction-interval
+optimization, and distribution-free conformal calibration.
+Directneuralintervaloptimizationwithdeepensembleswas
+pioneeredbyPearceetal.(Pearceetal.2018),predatingTube
+Loss(Anand,Bandyopadhyay,andChandra2026).Inmulti-
+modalsettings,Maetal.(?)estimateuncertaintyviamixtures
+ofNormal-InverseGammadistributions,whileBose,Ethier,
+and Guinand (?) study conformal prediction for multimodal
+regression. For skewed or conditional distributions, Sesia
+and Romano (?) propose conformal histogram regression,
+and Rossellini, Barber, and Willett (?) integrate epistemic
+uncertainty directly into conformalized quantile regression
+(CQR) (Romano, Patterson, and Candes 2019). Rather than
+claiming a new conformal or ensembled interval primitive
+in isolation, RefurbTrust contributes an integrated multi-
+modal asking-price system and audited 12-category bench-
+mark uniting token-level CLIP cross-attention, ordered log-
+spaceTubeLoss,ensembleepistemicspread,andensemble-
+first split-conformal guarantees.
+Dataset and Exploratory Analysis
+Dataset Description: We compile a large dataset of RFP
+listings from online marketplaces. Each listing includes a
+product image, a seller-provided textual description, and
+the listed asking resale price (Figure 4). After preprocessing
+anddatacleaningautomatedmultimodalqualityauditing(re-
+moving missing image folders, corrupt/SVG images, invalid
+prices, empty descriptions, and exact duplicates from 5,605
+scraped records), the final dataset contains 51,783 4,635 veri-
+fiedRFPpairsspanning 1312distinctproductcategories,
+including consumer electronics, vehicles, household appli-
+ances, books, and real estate. The sparse standalone Games
+category (12 raw listings, previously scaled to 120 in un-
+deduplicatedtallies)ismergedinto Games & Entertainment
+(488verifiedpairs)sothateverycategorysatisfiesthefinite-
+sample95%calibrationrequirement(ncal ≥ 28).Thisdiver-
+sity enables for the first time a comprehensive evaluation of
+pricing behaviour across heterogeneous RFP domains. Fur-
+ther, we witnessed a high level of class imbalance in the
+dataset. High-frequency categories include laptops (781),
+bikes, fridges, mobiles (583), games & entertainment (488),
+televisions (432), and washing machines (434), while cate-
+goriessuchasgamesandcycles(189)andcars(203)contain
+relatively fewer samples. This imbalance reflects real-world
+refurbished markets, where certain product types are more
+prevalent, and poses additional challenges for learning ro-
+bust and well-calibrated pricing models. Each data instance
+contains multimodal inputs: (i) an image capturing the vi-
+sual condition, and (ii) a textual description summarizing
+specifications, usage history, and refurbishment details.
+Statistical Characteristics of Prices: An exploratory
+analysisofrawpricevaluesrevealssubstantialvariabilityand
+heavy-tailed distributions across product categories. High-
+valuecategoriessuchasflatsandcarsexhibitextremelywide
+price ranges, with prices spanning several orders of magni-
+tude, while while car prices also exhibit significant disper-
+sion (Table 1). Such behaviour results in very high standard
+deviations relative to median prices, indicating strong right
+skewness and the presence of extreme outliers. Consumer
+electronics categories, including laptops, fridges, and wash-
+ingmachines,alsodisplaynotablepricevariability.Although
+their mean prices are lower than those of vehicles or real es-
+tate, their standard deviations often exceed their medians,
+reflectingheterogeneityinbrand,specifications,usagedura-
+tion, and refurbishment quality.
+Log-Price Transformation: We analyze prices in the
+logarithmic domain (Table 2), computing empirical sam-
+ple means 1 Nc P i log(yi) and standard deviations directly
+
+--- PAGE 4 ---
+Table 1: Statistics of the collected refurbished product dataset (clean verified pairs vs. old un-audited values in small green; all
+prices in INR). Added columns report per-category Median price and exact 60 : 10 : 15 : 15 splits.
+Category Samples (Old) Min Price (Old) Max Price (Old) Mean Price (Old) Median (INR) Split (Tr/Va/Cal/Te) Status / Audit Note
+Bikes 6,190 269 15K 12K 1,550K 650K 107K 107.8K 80.0K 161 / 27 / 40 / 41 324 missing img, 15 dup.
+Books 3,020 286 45 39 15K 10K 1,774 1,327 600 172 / 29 / 43 / 42 15 invalid, 1 corrupt img
+Cars 4,400 203 66K 89K 11,950K 11,950K 968K 1,104K 640K 122 / 20 / 30 / 31 235 missing img, 3 invalid
+Cycle 1,910 189 896 500 800K 150K 13K 8,482 4,200 113 / 19 / 28 / 29 2 invalid/corrupt
+Flat 3,370 326 2,597K 650K 40,000K 150,000K 7,357K 8,195K 6,000K 196 / 33 / 49 / 48 11 invalid/corrupt
+Fridges 5,000 398 3,199 1.5K 150K 100K 11K 12.1K 7,950 239 / 40 / 60 / 59 102 missing/corrupt/dup.
+Games (old) 120 1,800 40K 21K – – Merged into Game Ent.
+Game Ent. 4,970 488 12K 200 100K 100K 16K 16.8K 10.8K 293 / 49 / 73 / 73 Includes 12 raw Games
+Laptop 8,350 781 16K 3K 250K 250K 30K 30.7K 22.0K 469 / 78 / 117 / 117 54 invalid/dup.
+Mobile 6,550 583 2,200 500 138K 138K 28K 27.6K 18.2K 350 / 58 / 87 / 88 72 invalid/missing img
+Printer 2,630 246 1,940 500 185K 97K 30K 13.3K 7,500 148 / 25 / 37 / 36 17 missing/invalid
+TV 4,800 432 6,499 1K 455K 200K 16K 15.9K 9,500 259 / 43 / 65 / 65 48 invalid/corrupt
+WM 473 434 5,210 1.5K 200K 60K 8,848 8,649 6,700 260 / 43 / 65 / 66 39 missing/invalid
+Total 51,783 (13) 4,635 (12) – – – – 2,782 / 464 / 694 / 695 Audited from 5,605 raw
+ratherthan log(¯y).Thelog-pricetransformationsubstantially
+reduces variance, compresses extreme values, and yields
+more stable, comparable distributions across heterogeneous
+categories. In particular, the standard deviations of log-
+transformedpricesaremarkedlysmallerandmoreconsistent
+(0.57–1.42) than those observed in the raw price space, mit-
+igating the dominance of high-value outliers and improving
+numerical stability. Such stabilization is especially benefi-
+cial for uncertainty-aware modeling, as interval prediction
+methods are sensitive to extreme values and scale dispar-
+ities. Log-scale analysis provides insight into the intrinsic
+uncertainty structure of refurbished markets and motivates
+the need for category-aware modeling and careful interval
+calibration.
+Table 2: Representative per-category mean prices in the raw
+andlog-transformeddomains.Empiricalrawmeanpriceand
+true sample mean/std. dev. of log(y) across all 12 verified
+categories (replacing log(¯y) values in small green).
+Category Mean Price (INR) Mean log(y) Std. Dev. log(y)
+Bikes 107,792 11.29 0.80
+Books 1,774 1,327 7.48 6.47 1.22
+Cars 968,000 1,104,141 13.78 13.47 0.88
+Cycle 8,482 8.47 0.97
+Flats 7,357,000 8,195,389 15.81 15.62 0.72
+Fridges 12,102 9.10 0.72
+Game Ent. (Games) 21,000 16,818 9.95 8.99 1.42
+Laptop 30,662 10.01 0.79
+Mobiles 27,580 9.78 1.00
+Printer 13,284 8.89 1.12
+TV 15,903 9.10 1.02
+WM 8,649 8.89 0.57
+Category-wise Modeling
+The exploratory analysis reveals pronounced differences in
+price scales, variances, and distributional characteristics
+across product categories. Training a single global pricing
+model across all categories would require simultaneously
+modelingproductswithvastlydifferentpricingmechanisms,
+ranging from low-cost books to high-value real estate. Such
+a setting often leads to poor calibration, scale dominance by
+high-value categories, and unreliable uncertainty estimates
+forlower-priceditems.Toaddressthesechallenges,weadopt
+a category-aware modeling strategy in which separate mod-
+elsaretrainedindependentlyforeachproductcategory.This
+approachconstrainseachmodeltoamorehomogeneousdata
+distribution, allowing it to capture category-specific pricing
+dynamics and uncertainty patterns.
+Methodology
+Each RFP listing in RefurbTrust is represented as a triplet
+(ximg i , xtxt i , yi), i = 1, 2 . . . N, consisting of the image, the
+seller-writtendescription,andtheground-truthlistedasking
+resale price yi ∈ R+. Within each category c, we stan-
+dardize log-transformed prices using training-split statistics
+(ˆµc, ˆσc) via zi = (log yi − ˆµc)/ˆσc. The task is to learn a
+pair of functions (µ1, µ2) whose post-calibrated INR inter-
+val [µ1(ximg i , xtxt i ), µ2(ximg i , xtxt i )] [ˆyl i, ˆyu i ] with ˆyl i ≤ ˆyu i
+contains yi with 95% confidence. Coverage alone is not suf-
+ficient, however, as it can be trivially achieved by widening
+the interval. The objective is therefore to find the narrow-
+estintervalsatisfyingthetargetcalibrationrequirement.The
+overall RefurbTrust pipeline is well illustrated in Figure 2.
+We systematically describe its components as follows.
+MultimodalToken-LevelCross-AttentionFusion:Weem-
+ploy CLIP ViT-L/14 as a frozen multimodal backbone,
+chosen for the strong vision–language alignment. It learns
+from large-scale image–text pairs, which suits the hetero-
+geneous and noisy nature of RFP. Each image and de-
+scription is encoded as eimg i = CLIPimg (ximg i ), etxt i =
+CLIPtxt(xtxt i ) ∈ R768. Rather than discarding fine-grained
+spatial and lexical structure, we extract Lv = 49 spa-
+tial image patch tokens Vi ∈ R49×768 from the penulti-
+mate ViT-L/14 visual grid and Lt = 32 text word tokens
+Ti ∈ R32×768 accompanied by a binary padding mask
+Mi ∈ {0, 1}32,alongside L2-normalizedglobalembeddings
+ei = [eimg i ∥ etxt i ] ∈ R1536 for the MLP ensemble heads.
+Freezing encoders stabilizes multimodal alignment and lim-
+its overfitting, particularly for categories with few samples.
+Rather than fusing eimg i and etxt i by concatenation, we
+compute bidirectional cross-modal attention; thus, each
+modalitycancondition.Treatingeachembeddingasalength-
+onesequence,wedefineimage-to-textattentionwith eimg i as
+
+--- PAGE 5 ---
+Product Image
+Product Text
+"Laptop 7480, Intel i7,
+8GB RAM, 256GB
+SSD, 14 inch screen,
+good condition, with
+charger"
+eimg
+CLIP Text
+etxt
+768-D
+768-D
+Text➔Image
+Attention
+(Q=Text, K,V=Image)
+Image➔Text
+Attention
+(Q=Image, K,V=Text)
+Concatenate (1536-D)
+MLP 1
+(seed 1)
+MLP 2
+(seed 2)
+MLP 3
+(seed 3)
+MLP 4
+(seed 4)
+X-Attn
+T/F
+μ11,μ21
+μ12,μ22
+μ13,μ23
+μ14,μ24
+μ15,μ25
+Tube Loss +
+Recalibration CR
+Tube Loss +
+Recalibration CR
+Tube Loss +
+Recalibration CR
+Tube Loss +
+Recalibration CR
+Tube Loss +
+Recalibration CR
+hattn
+Encoder
+(ViT-L/14)
+CLIP Image
+Encoder
+(ViT-L/14)
+Predicted
+Price Interval
+Average Across
+Ensemble
+Input Multimodal Feature Extraction (CLIP) Cross-Attention Fusion Mixed Deep Ensemble Tube Loss Optimization Output
+Lower
+Bound
+Upper
+Bound
+Figure 2: RefurbTrust revised multi-token cross-attention and ensemble-first split-conformal pipeline (replacing aaai1img1e.pdf).
+Redhighlightsindicate 49 × 768/ 32 × 768tokeninputs,Softplus-orderedbounds, 60 : 10 : 15 : 15split,andensemble-mean-
+first conformal calibration.
+query and etxt i as key/value using
+Aimg→txt i = sm
+ 
+(eimg i W img Q )(etxt i W txt K )⊤ √dk ! (etxt i W txt V ),
+and, symmetrically, text-to-image attention with etxt i as
+query and eimg i as key/value using
+Atxt→img i = sm
+ 
+(etxt i W txt Q )(eimg i W img K )⊤ √dk ! (eimg i W img V ),
+where W (·) Q , W (·) K , W (·) V ∈ R768×dk are learned projections,
+dk is the per-head attention dimension and sm() stands for
+the softmax() function. Thereafter, these two attention out-
+puts are concatenated and projected through a feed-forward
+network FFN(·) with GELU nonlinearity and layer normal-
+ization as hattn i = FFN([Aimg→txt i ∥ Atxt→img i ]) ∈ R1536.
+To enable genuine query-dependent cross-modal align-
+ment over token sequences rather than length-one vec-
+tors, we first apply layer normalization ˜Vi = LNv (Vi) and
+˜Ti = LNt(Ti) and compute 8-head (dk = 96) bidirectional
+cross-attention with dropout (p = 0.2):
+Aimg→txt i = MHAv→t
+
+˜Vi, ˜Ti, ˜Ti; Mi
+
+∈ R49×768, (1)
+Atxt→img i = MHAt→v
+
+˜Ti, ˜Vi, ˜Vi
+
+∈ R32×768, (2)
+where MHAv→t masks padded text tokens (Mi,t = 0 as-
+signed −∞ pre-softmax). Residual connections add each
+cross-attended sequence back to its normalized source to-
+kens, followed by projection blocks (Linear(768 → 512) +
+LayerNorm+GELU),spatialaveragingoverthe 49patches,
+and masked mean pooling over active word tokens (pt i =P32
+t=1 Mi,t zt i,t
+max(1,P32 t=1 Mi,t ) ). Concatenating pv i and pt i into R1024 and projecting through a fusion MLP (1024 → 512 → 128 with
+LayerNorm, GELU, and Dropout) produces the fused multi-
+modal representation
+hattn i = FFNfus    pv i ∥ pt i   ∈ R128. (3)
+Bound-OrderedTubeLossuncertaintyframework:-Each
+prediction head produces strictly ordered lower and up-
+per log-standardized bounds ˜µj 1(xi) = bj i and ˜µj 2(xi) =
+bj i + Softplus(wj i ) + 10−4 from two linear output heads
+(bj i , wj i ∈ R),guaranteeing ˜µj 1 < ˜µj 2 andpreventingquantile
+crossing prior to conformal scoring. The network is trained
+by back-propagating the Tube loss (Anand, Bandyopadhyay,
+and Chandra 2026) error on zi = (log yi − ˆµc)/ˆσc with
+1 − α = 0.95, that is given by
+L(θj ) = 1 N
+NX
+i=1
+Lr 1−α   zi − ˜µj 1(xi), zi − ˜µj 2(xi) 
++ δ N
+NX
+i=1
+ 
+˜µj 2(xi) − ˜µj 1(xi)  (4)
+where
+Lr 1−α(u1, u2) =
+
+
+
+(1 − α) u2 u2 > 0,
+−α u2 u2 ≤ 0, u1 ≥ 0, ru2 + (1 − r)u1 ≥ 0,
+α u1 u2 ≤ 0, u1 ≥ 0, ru2 + (1 − r)u1 < 0,
+−(1 − α) u1 u1 < 0.
+(5)
+The Tube Loss in (4) involves two parameters: the shift pa-
+rameter r = 0.5andtherecalibrationparameter δ.thewidth
+penalty δ.Atfirst,themodelistrainedwith δ = 0.IfthePICP
+observedonthevalidationsetsubstantiallyexceedsthetarget
+1 − α, δ isincreasedbyasmallincrement(ϵ = 0.01)andthe
+model is retrained, repeating until the excess coverage mar-
+gin is removed. To eliminate validation-to-calibration label
+leakage and ensure uniform training across all 12 categories
+(including small categories such as Cycle), we fix δ = 0.00
+and r = 0.5acrossallruns,keepingthe10%validationsplit
+Dval strictly separate from the 15% conformal calibration
+split Dcal (ablation tests with δ > 0 confirmed degradation
+on small-sample categories under fixed 15-epoch budgets).
+Adopting the Tube Loss in RefurbTrust offers two ad-
+vantages over the commonly used quantile (pinball) loss.
+First, differs from pinball quantile regression by optimizing
+bothorderedboundsjointlyinsideasingleunifiedlossrather
+than training separate quantile objectives. Second, the Tube
+Loss requires the training of only one neural architecture
+per category, whereas the quantile framework requires the
+
+--- PAGE 6 ---
+training of two separated network, each of them estimating
+the required quantile bound of the price interval. It compli-
+catestheoveralllearningpipelinebydoublingthenumberof
+weights need to be optimized in overall network. To ensure
+afair,controlledcomparison,ourCQRbaselineemploysthe
+exact same shared five-head neural architecture with dual
+Softplus-ordered outputs (1× parameter parity), changing
+only the training objective from Tube Loss (4) to summed
+pinball losses at quantiles α/2 and 1 − α/2.
+Ensemble-First Post-Hoc Split-Conformal Calibration:-
+BothquantileandTubeLossobjectivesprovideonlyasymp-
+totic coverage guarantees. To obtain distribution-free finite-
+samplecoverageguarantees,wecombineafive-memberdeep
+ensemble(4pooled-featureMLPsinitializedwithseeds 42–
+45on ei ∈ R1536 plus 1token-levelcross-attentionheadwith
+seed 46 on (Vi, Ti, Mi)) and enforce ensemble averaging
+strictly before conformalization. Each head j ∈ {1, . . . , M }
+(M = 5) maps its log-standardized predictions back to INR
+spacevia ˆy(j) k,i = exp   ˜µj k(xi)ˆσc + ˆµc  (k ∈ {1, 2}).Theraw
+ensemble interval bounds are averaged first:
+¯yk(x) = 1 M
+MX
+j=1
+ˆy(j) k (x), k ∈ {1, 2}. (6)
+Next, using a strictly untouched, exchangeable calibration
+split Dcal = {(xk, yk)}n k=1 (n ≥ 28 for all 12 categories,
+guaranteeing ⌈(1 − α)(n + 1)⌉ ≤ n), we compute a single
+ensemble-level non-conformity score (Vovk, Gammerman,
+and Shafer 2005; Romano, Patterson, and Candes 2019):
+Ek = max
+ 
+¯y1(xk) − yk, yk − ¯y2(xk)
+
+, (7)
+and extract the finite-sample conformal quantile:
+ˆQens = Quantile
+
+{Ek}n k=1; ⌈(1 − α)(n + 1)⌉ n  . (8)
+Attesttime,thefinalcalibratedpredictionintervalisformed
+via a single additive adjustment with a non-negativity price
+floor:
+ˆyl(x), ˆyu(x)  =  max   0, ¯y1(x)− ˆQens  , ¯y2(x)+ ˆQens  ,
+(9)
+guaranteeing marginal finite-sample coverage P(ytest ∈
+[ˆyl, ˆyu]) ≥ 1 − α under exchangeability.
+Normalized Epistemic Uncertainty Quantification:- Fol-
+lowing (Lakshminarayanan, Pritzel, and Blundell 2017), we
+decouple epistemic uncertainty from the calibrated inter-
+val by measuring inter-member disagreement across the
+M = 5 structurally heterogeneous heads over T test points.
+σmodel =
+q
+1
+M −1
+PT
+i=1
+PM
+j=1(µj 1(xi) − ¯µ1(xi))2 +q
+1
+M −1
+PT
+i=1
+PM
+j=1(µj 2(xi) − ¯µ2(xi))2. Correcting the
+missing test-set normalization, we compute the sample-
+averaged epistemic standard deviation in INR:
+σmodel = 1 T
+TX
+i=1
+r
+1
+2
+
+Varj
+ 
+ˆy(j) 1,i  + Varj   ˆy(j) 2,i  , (10)
+where Varj (·) uses Bessel correction 1 M −1 , making σmodel
+directly comparable across categories of different test sizes
+T.
+Experimental Results
+We empirically verify the RefurbTrust ability to obtain the
+relevant and actionable price interval with 95% confidence
+fortrustworthyrefurbishedmarketing.Wealsojustifytheuse
+ofthe Multimodalcrossattention fusionandTubeuncer-
+tainty framework in RefurbTrust by performing multiple
+ablation studies.
+Data Splitting Strategy: We split the collected dataset
+into training, calibration/validation and test sets using a
+70 : 15 : 15 ratio strictly disjoint training, validation, con-
+formal calibration, and test partitions using a 60 : 10 :
+15 : 15 stratified ratio for each product category (yielding
+2,782/464/694/695 total samples, with every calibration
+split Dcal satisfying n ≥ 28 so ⌈0.95(n + 1)⌉ ≤ n always
+holds cleanly without reuse of validation labels).
+Evaluation Metrics: We evaluate the quality of the pre-
+dicted price intervals using three four standard metrics that
+jointly assess reliability and informativeness: PICP, MPIW
+NMPIW, CWC, and Interval Score (IS) (Winkler 1972).
+PICP measures the empirical coverage of the estimated
+intervals, that is, the fraction of test points whose true price
+falls inside [µ1(x), µ2(x)]. PICP = 1 T PT i=1 I   µ1(xi) ≤
+yi ≤ µ2(xi)
+
+, where T is the number of test points and
+I(·) the indicator function. A well-calibrated interval attains
+PICP ≥ 1 − α.
+MPIWmeasurestheaveragewidthofthepredictedinter-
+vals, reflecting the sharpness of the interval. It is computed
+using
+MPIW = 1 T PT i=1   ˆyu i − ˆyl i  . Since raw MPIW spans several orders of magnitude across categories, we prefer
+to compute the Normalized MPIW using the NMPIW =
+MPIW
+ymax −ymin , where ymax and ymin denote the maximum and
+minimum true prices.
+CWC score (Khosravi et al. 2011) combines coverage
+and interval width into a single metric by penalizing inter-
+vals that fail to achieve the desired coverage level. CWC =
+NMPIW (1 + γ · exp (−η(PICP − (1 − α)))), where γ is
+an indicator defined as: γ =
+1, if PICP < 1 − α,
+0, otherwise, and η
+is a non-negative penalty parameter that controls the sever-
+ityofcoveragepenalty.LowerCWCindicatesbetterinterval
+quality.
+IS (Interval Score) (Winkler 1972) provides an observa-
+tionlevelmetricthatjointlypenalizesintervalwidthandcov-
+erage violations: IS = 1 T PT i=1 h   ˆyu i − ˆyl i  + 2 α   ˆyl i − yi  ·
+I
+
+yi < ˆyl i  + 2 α (yi − ˆyu i ) · I [yi > ˆyu i ] i .
+Implementation Details: We implement the framework
+usingPyTorch.TheCLIP-ViT-L/14imageandtextencoders
+are used as frozen feature extractors to obtain multimodal
+embeddings spatial patch tokens Vi ∈ R49×768, masked
+word tokens Ti ∈ R32×768, and global pooled embeddings
+ei ∈ R1536, ensuring stable representation learning and re-
+ducing the risk of overfitting. All model parameters outside
+the CLIP backbone—namely the token-level cross-attention
+
+--- PAGE 7 ---
+Table3:Uncertaintyestimationperformanceformultimodal(Image+Text),Text-only,andImage-onlymodelsusingTubeLoss+
+Conformal(TL+CR)andparameter-matchedQuantileLoss+Conformal(CQR)(ConformalQuantileRegression).Normalized
+Prediction Interval Mean Width (NMPIW) is reported in INR. dimensionless; CWC and Interval Score (IS, in INR) alongside
+exact test coverage fractions (Cov = Ncov/Ntest) are reported. Abbreviations: WM = Washing Machine; TV = Television; Game
+Ent. = Game Entertainment.
+Category Method (a) Multimodal (Image + Text) (b) Text-only (c) Image-only
+Cov PICP NMPIW CWC IS Cov PICP NMPIW IS Cov PICP NMPIW IS
+Bikes TL+CR 40/41 0.9653 0.9756 0.1545 0.7024 0.7024 232,204 236,159 41/41 0.9545 1.0000 0.1262 1.0003 395,825 316,102 41/41 0.9545 1.0000 0.1197 0.8029 570,965 253,726
+CQR 40/41 0.9773 0.9756 0.2100 0.9525 0.9525 239,650 324,778 41/41 0.8936 1.0000 0.1597 1.1249 345,493 355,455 41/41 0.9091 1.0000 0.1517 0.9221 282,837 291,378
+Books TL+CR 42/42 0.9565 1.0000 0.6080 1.0651 1.0651 25,968 10,385 42/42 0.9348 1.0000 0.6559 1.0155 26,686 9,901 42/42 0.9621 1.0000 1.1145 1.1546 36,252 11,257
+CQR 42/42 0.9632 1.0000 1.0953 1.1538 1.1538 21,917 11,250 42/42 0.9565 1.0000 0.8798 1.1678 23,241 11,386 42/42 0.9565 1.0000 0.8095 1.1337 37,693 11,054
+Cars TL+CR 31/31 0.9555 1.0000 0.6256 1.4929 1.4929 9,493,838 5,725,255 31/31 0.9677 1.0000 0.5625 2.0548 6,754,444 7,880,106 31/31 0.9677 1.0000 0.7122 1.5634 8,226,431 5,995,474
+CQR 31/31 0.9600 1.0000 0.4858 0.8803 0.8803 5,772,990 3,375,809 31/31 0.9677 1.0000 0.6419 0.8245 7,893,695 3,161,772 31/31 0.8500 1.0000 0.0026 1.2664 7,291,044 4,856,498
+Cycle TL+CR 28/29 0.9682 0.9655 0.0427 1.3551 1.3551 179,461 60,175 28/29 0.8621 0.9655 0.0275 0.8298 55,257 47,110 26/29 0.8500 0.8966 0.0386 1.0149 47,434 47,127
+CQR 27/29 0.9655 0.9310 0.0459 0.5398 3.1211 36,667 50,334 27/29 0.9310 0.9310 0.0394 0.8219 33,236 45,854 27/29 0.8621 0.9310 0.0237 0.5152 72,212 61,420
+Flat TL+CR 47/48 0.9713 0.9792 0.6454 1.4754 1.4754 24,140,172 43,064,036 47/48 0.9804 0.9792 0.5063 2.5298 25,188,196 73,914,472 45/48 0.9608 0.9375 0.4734 1.0096 22,642,804 29,836,496
+CQR 45/48 0.9647 0.9375 0.9489 0.6088 2.4770 18,696,610 26,703,888 47/48 0.9216 0.9792 0.3632 0.6718 20,529,293 33,174,216 45/48 0.9131 0.9375 0.3631 0.7429 23,830,783 28,878,374
+Fridges TL+CR 59/59 0.9733 1.0000 0.6447 0.9822 0.9822 94,647 46,164 59/59 0.9600 1.0000 0.1503 1.1497 96,925 54,038 59/59 0.9733 1.0000 0.1491 0.9639 56,674 45,306
+CQR 58/59 0.9867 0.9831 0.6535 0.6237 0.6237 95,937 39,666 58/59 0.9867 0.9831 0.4918 0.7490 290,676 43,311 58/59 0.8933 0.9831 0.3318 0.5870 129,017 33,951
+Games (old) TL+CR – 0.9588 1.9183 – 56,684 – 0.9181 1.3594 51,929 – 1.0000 1.3426 67,955
+CQR – 0.9621 1.1771 – 44,965 – 0.9256 0.9674 36,955 – 1.0000 0.9674 36,955
+Game Ent. TL+CR 70/73 0.9698 0.9589 1.0263 0.6238 0.6238 90,313 52,193 69/73 0.9067 0.9452 0.5330 0.6702 138,148 57,074 73/73 0.9867 1.0000 0.5628 1.0802 89,011 76,804
+CQR 72/73 0.9600 0.9863 1.6328 0.9310 0.9310 110,210 70,341 72/73 0.9733 0.9863 0.6594 0.7248 101,090 56,229 72/73 0.9867 0.9863 0.6358 0.8511 78,771 63,671
+Laptop TL+CR 113/117 0.9765 0.9658 0.2393 0.4419 0.4419 120,050 129,980 115/117 0.9365 0.9829 0.2642 0.5106 114,916 138,544 112/117 0.9524 0.9573 0.3295 0.5124 133,256 154,628
+CQR 113/117 0.9841 0.9658 0.2787 0.4029 0.4029 107,720 125,892 115/117 0.9603 0.9829 0.4918 0.4538 126,009 130,659 115/117 0.9365 0.9829 0.4089 0.5138 157,359 143,653
+Mobile TL+CR 87/88 0.9747 0.9886 0.5637 0.7252 0.7252 131,437 67,116 84/88 0.9032 0.9545 0.5356 0.6960 226,230 75,435 87/88 0.9785 0.9886 0.8758 1.1266 393,416 106,009
+CQR 82/88 0.9892 0.9318 0.7360 0.6363 3.1183 112,262 69,018 86/88 0.9570 0.9773 0.7501 0.7419 183,343 78,485 86/88 0.9570 0.9773 0.7547 1.1583 197,833 117,036
+Printer TL+CR 36/36 0.9625 1.0000 0.7682 1.3364 1.3364 456,337 85,797 36/36 0.9150 1.0000 1.1125 1.5198 552,212 97,568 35/36 0.9750 0.9722 0.4578 1.1468 229,436 74,583
+CQR 36/36 0.9581 1.0000 0.8872 1.2877 1.2877 262,402 82,668 36/36 0.9000 1.0000 1.3700 1.5071 658,237 96,755 36/36 0.9250 1.0000 0.7053 0.9611 367,055 61,703
+TV TL+CR 63/65 0.9751 0.9692 0.2870 1.2444 1.2444 179,225 90,980 65/65 0.9748 1.0000 0.1902 1.6675 165,072 115,057 65/65 1.0000 1.0000 0.4193 1.3150 250,908 90,735
+CQR 64/65 0.9633 0.9846 0.9816 1.1786 1.1786 268,704 87,534 64/65 0.9661 0.9846 0.2909 1.2455 205,909 97,248 64/65 0.9861 0.9846 0.1986 0.9064 287,424 70,858
+WM TL+CR 65/66 0.9718 0.9848 0.0931 0.7610 0.7610 20,057 29,899 64/66 0.9359 0.9697 0.1694 0.7697 39,118 30,339 65/66 0.9859 0.9848 0.0924 0.9037 24,978 31,249
+CQR 66/66 0.9861 1.0000 0.1816 0.9702 0.9702 36,805 32,018 65/66 0.9296 0.9848 0.1777 0.9165 57,175 33,083 66/66 0.9155 1.0000 0.1552 1.0842 49,756 35,779
+Mean (≥0.95) TL+CR 681/695 0.9823 (12/12) 1.0172 1.0172 4,133,178 681/695 0.9831 (11/12) 1.2011 6,894,645 681/695 0.9781 (10/12) 1.0495 3,060,283
+CQR 676/695 0.9746 (9/12) 0.8471 1.4248 2,581,100 684/695 0.9841 (11/12) 0.9125 3,107,038 683/695 0.9819 (10/12) 0.8868 2,885,448
+fusion module (6,109,058 parameters) and all five ensem-
+ble heads the four pooled MLP heads (853,890 parameters
+each)—are trained from scratch per category with AdamW
+(15 epochs per head, learning rate 10−3 / batch size 32
+for MLPs and 5 × 10−4 / batch size 16 for cross-attention,
+weight decay 10−4) by back-propagating the Tube loss error
+(quantilelossfortheparameter-matchedCQRablation,with
+δ = 0.00 and r = 0.5). Dropout (p = 0.2) and layer nor-
+malizationareappliedthroughoutthefusionandprediction-
+head layers to stabilize training and limit overfitting. Each
+product category is trained independently. For the primary
+(multimodal) configuration, this means 13 12 categories ×
+2 objectives × 5 heads = 130120 neural networkstrainedin
+total (plus point-regression conformal and simple concate-
+nationconformalbaselines,aswellas 12-categoryunimodal
+ablations), each initialized from one of five fixed seeds (42–
+46) so that ensemble composition is identical and repro-
+ducible across categories. We further evaluate RefurbTrust
+acrossfiveindependentstratifiedrandomsplits(seeds42–46)
+to verify stability.
+Results and Discussion:- Table 3 and Table 4 report the
+category-wiseperformanceof RefurbTrustonthecollected
+audited 12-category dataset. In the multimodal setting, Re-
+furbTrust attains a PICP at or above the target coverage
+of 0.95 for every category (12/12, mean PICP = 0.9823,
+681/695 = 97.99%, and across 5 random splits mean PICP
+= 0.9699 with 12/12 ≥ 0.95), achieving the lowest mean
+CWC (1.0172) among all baselines while matched CQR
+(1.4248), concatenation (1.2211), and point-regression con-
+formal (1.3202) each fall below 0.95 on two or three cate-
+gories.
+Figure4showsrepresentativeexamplesacrossdiversecat-
+egories,includinghouseholdappliances,consumerelectron-
+ics,books,gamingaccessories,andvehicles.Foreachexam-
+ple, the predicted price interval is displayed alongside the
+corresponding ground-truth asking price. Across all shown
+cases, the predicted intervals successfully capture the true
+priceswhileadaptingtheirwidthtotheunderlyingpricescale
+andcategory-specificuncertainty.Wenotetransparentlythat
+additive INR-space conformal shifts (max(0, ¯y1 − ˆQens))
+clamplowerboundsatINR0onlow-pricedorhigh-variance
+listingssuchasBooks([0, 12.0K])andPrinter([0, 107.0K]),
+highlighting residual tail dispersion that log-space multi-
+plicative conformal scoring can sharpen in future work.
+Ablation Study: We conduct the ablation study at two
+three levels. First, we assess the contribution of multimodal
+fusion by comparing the full model against unimodal base-
+linesthatuseonlyvisualfeatures(image-only)oronlytextual
+features(text-only),asreportedinTable3,andagainstpoint-
+regression conformal and pooled concatenation conformal
+baselines in Table 4. The comparison confirms that multi-
+modal fusion with token-level cross-attention substantially
+improves the coverage reliability of the price intervals pro-
+duced by RefurbTrust. Neither unimodal variant meets the
+targetcoverageof 0.95acrossallcategories:image-onlyfalls
+short on Cycle, Fridges, and Bikes, while text-only under-
+covers on Bikes, Printer, and Games. under TL+CR, image-
+onlyunder-coversonCycle(0.8966, 26/29)andFlat(0.9375,
+
+--- PAGE 8 ---
+Table4:AddedBaseline Multi-SplitRobustnessComparison(Multimodal, α = 0.05):ComparisonagainstPoint-Regression
++Conformal,Concatenation+Conformal,andParameter-Matched(1×)CQRacrossall12categories,togetherwithRefurbTrust
+5-Split Mean±Std PICP. Bold CWC indicates failure below nominal 0.95 coverage.
+Category Point Reg + Conformal Concatenation + Conformal CQR (Matched Backbone) RefurbTrust (Proposed) 5-Split
+PICP NMPIW CWC PICP NMPIW CWC PICP NMPIW CWC PICP NMPIW CWC PICP
+Bikes 1.0000 1.1230 1.1230 1.0000 0.6711 0.6711 0.9756 0.9525 0.9525 0.9756 0.7024 0.7024 0.9659±0.028
+Books 1.0000 1.0828 1.0828 1.0000 1.1659 1.1659 1.0000 1.1538 1.1538 1.0000 1.0651 1.0651 0.9667±0.040
+Cars 1.0000 1.7362 1.7362 1.0000 1.4784 1.4784 1.0000 0.8803 0.8803 1.0000 1.4929 1.4929 0.9806±0.018
+Cycle 0.9310 0.5646 3.1458 0.9310 0.5726 3.1539 0.9310 0.5398 3.1211 0.9655 1.3551 1.3551 0.9655±0.049
+Flat 0.9792 0.7216 0.7216 0.9375 0.6054 2.4737 0.9375 0.6088 2.4770 0.9792 1.4754 1.4754 0.9917±0.019
+Fridges 0.9492 0.5125 1.5558 0.9831 0.5892 0.5892 0.9831 0.6237 0.6237 1.0000 0.9822 0.9822 0.9525±0.057
+Game Ent. 1.0000 0.8029 0.8029 0.9726 0.7302 0.7302 0.9863 0.9310 0.9310 0.9589 0.6238 0.6238 0.9616±0.018
+Laptop 0.9658 0.5534 0.5534 0.9829 0.4136 0.4136 0.9658 0.4029 0.4029 0.9658 0.4419 0.4419 0.9590±0.024
+Mobiles 1.0000 0.8552 0.8552 0.9659 1.0315 1.0315 0.9318 0.6363 3.1183 0.9886 0.7252 0.7252 0.9545±0.045
+Printer 1.0000 1.4351 1.4351 1.0000 1.0955 1.0955 1.0000 1.2877 1.2877 1.0000 1.3364 1.3364 0.9833±0.025
+TV 1.0000 1.8367 1.8367 0.9692 0.8790 0.8790 0.9846 1.1786 1.1786 0.9692 1.2444 1.2444 0.9723±0.033
+WM 0.9848 0.9943 0.9943 0.9848 0.9713 0.9713 1.0000 0.9702 0.9702 0.9848 0.7610 0.7610 0.9848±0.021
+Mean (≥0.95) 0.9842 (10/12) 1.0182 1.3202 0.9773 (10/12) 0.8503 1.2211 0.9746 (9/12) 0.8471 1.4248 0.9823 (12/12) 1.0172 1.0172 0.9699 (12/12)
+0.94
+0.96
+1.00
+0.98PICP
+BikesBooksCarsCyclesFlats GamesFridgesGame Ent.LaptopsMobilesPrinter TV
+ 
+WM BikesBooksCarsCyclesFlats GamesFridgesGame Ent.LaptopsMobilesPrinter TV
+ 
+WM BikesBooksCarsCyclesFlats GamesFridgesGame Ent.LaptopsMobilesPrinter TV
+ 
+WM 
+0
+1
+2
+3
+4
+5CWC
+Category
+(c)
+Category
+(b)
+Category
+(a)
+104
+106
+105
+107
+MPIW (log Scale)
+TL+R
+CQR
+TL+R
+CQR
+TL+R
+CQR
+Figure 3: Category-wise evaluation of interval prediction performance across the 12 verified categories (replacing aaai27img52.pdf)
+underTubeLoss+Conformal(TL+CR)andparameter-matchedConformalQuantileRegression(CQR).Subplotsillustrate:(a)
+PICP (12/12 TL+CR vs. 9/12 CQR ≥ 0.95), (b) MPIW (log scale, INR), and (c) CWC (penalty-corrected: CWC = NMPIW
+whenever PICP ≥ 0.95).
+Washing Machine
+Godrej, fully automatic, 8 Kg,
+only 1 year 2 months old
+Honda city (2016) Make
+Month: October 74,454
+Km Insurance Type:
+No  Vehicle Certified:
+Yes Accidental: No
+Mobile Phone, 1 year used,
+128GB Storage, 6GB Ram,
+Good Physical condition
+Dell Laptop 7400 2-in-1, i7 8Gen
+processor 16 RAM, 256 SSD with
+3 hour battery backup 
+Printer Good condition WiFi
+multiple functions 3 year Old
+Game Controller Cosmic byte
+Nebula wireless
+Honda sp 125 (2024), mileage -
+4,100 km, Honda shine 100cc ,
+fully maintained
+Blackbook of English
+Vocabulary 20000+ words 6
+months used good condition
+AP: 220
+PIP: [100, 310]
+AP: 48K
+PIP: [41K, 56K]
+AP: 17K
+PIP: [10K, 21K]
+AP: 670K
+PIP: [530K, 850K]
+AP: 35K
+PIP: [28K, 41K]
+AP: 950
+PIP: [780, 1350]
+AP: 8.5K
+PIP: [6.8K, 9.8K]
+AP: 72K
+PIP: [60K, 78K]
+Figure4:Qualitativeexamplesofcalibratedtest-setintervals
+across8diversecategories(replacing ijcai36.pdf).(AP=Actual
+Asking Price, PIP = Predicted Interval Price)
+45/48), while text-only falls slightly short on Game Ent.
+(0.9452, 69/73);underCQR,bothimage-onlyandtext-only
+under-coveronCycle(0.9310)andimage-onlyalsofailsFlat
+(0.9375). Meanwhile, multimodal point-regression (10/12)
+and simple concatenation (10/12) fail on Cycle (0.9310)
+alongside Fridges (0.9492) or Flat (0.9375). Multimodal fu-
+sion with Tube Loss resolves this shortcoming, attaining a
+PICP at or above 0.95 consistently across all 12/12 refur-
+bished product categories under both interval-construction
+objectives (681/695 = 97.99%). This indicates that multi-
+modal token-level fusion improves the calibration reliability
+of the estimated price intervals, and thereby the degree of
+trust they can support.
+Second, we replace the Tube Loss objective in Refurb-
+Trust with the widely used quantile (pinball) loss com-
+bined with a post-hoc conformal wrapper, i.e., Conformal-
+ized Quantile Regression (Romano, Patterson, and Candes
+2019), keeping the five-head architecture, modalities, and
+evaluationsplits(1×parameterparity)identicalsothatonly
+the interval-construction objective differs. We restrict this
+comparison to distribution-free methods deliberately: most
+remaining interval estimation approaches in the literature
+rely on distributional assumptions, which limits their abil-
+ity to produce high-quality intervals consistently across the
+heterogeneouspricedistributionsofrefurbishedproductcat-
+egories.Figure3comparestheTubelossconformalapproach
+against the quantile based conformal approach category-
+wise in terms of the different interval quality metrics. In
+11 of the 13 categories, the Tube Loss based conformal
+approach yields narrower price intervals than the quantile
+
+--- PAGE 9 ---
+Table 5: Test-normalized Epistemic Uncertainty (σmodel in INR, Eq. 10) of the RefurbTrust neural architecture vs. Parameter-
+Matched CQR (old unnormalized values in small green).
+Method Metric Bikes Books Cars Cycle Flat Fridges Games Game Ent. Laptop Mobile Printer TV WM
+CQR σmodel 58,323 245,811 2,163 1,177 1,004,981 372,114 12,800 6,352 11,062,238 4,725,084 8,424 4,318 4,292 103,470 22,726 7,250 25,378 16,412 10,404 56,749 5,506 51,157 54,133 12,027 3,864
+TL + CR σmodel 41,956 75,322 1,962 656 3,502,617 2,219,320 89,730 23,491 4,538,677 17,088,386 5,808 17,783 12,747 23,103 12,058 7,993 10,554 11,891 17,575 593,146 5,718 9,393 30,482 2,297 9,262
+based conformal approach without compromising the target
+coverage in the RefurbTrust framework. However, in terms
+of the Interval Score, the quantile-based conformal method
+(CQR) performs comparably to the Tube Loss-based con-
+formal method. Nevertheless, refurbished-market exchange
+applicationsrequirepriceintervalsthatareasnarrowaspos-
+sibletosupporttrustworthyandactionabledecision-making,
+a criterion on which the Tube Loss-based approach holds a
+clear advantage. Across the 12 verified categories, our con-
+trolled comparison reveals a clear reliability-versus-width
+trade-off: RefurbTrust (TL+CR) achieves ≥ 95% coverage
+on all 12/12 categories (lowest mean CWC = 1.0172 vs.
+1.4248forCQR)andstrictlynarrowerintervalsandlowerIn-
+tervalScoresonBikes(0.7024,IS 236,159),Books(1.0651,
+IS 10,385),GameEnt.(0.6238,IS 52,193;notablyresolving
+thepriorhighGamesNMPIWof 1.9183),andWM(0.7610,IS
+29,899),aswellaslowerISonMobiles(67,116vs. 69,018).
+Conversely,matchedCQRyieldsnarrowerNMPIWon 8/12
+categories (mean 0.8471 vs. 1.0172) and lower IS on 7/12
+categories (e.g., Cars, Cycle, Flat, Fridges, Laptop, Printer,
+TV),yetincursunder-coveragepenaltiesonthreecategories:
+Cycle (0.9310, CWC 3.1211), Flat (0.9375, CWC 2.4770),
+and Mobiles (0.9318, CWC 3.1183). Thus, TL+CR excels
+when guaranteed cross-category calibration is prioritized.
+Apartfromthis,theothersignificantadvantageofincorpo-
+ratingtheTubelossuncertaintyapproachisthatitsimplifies
+theRefurbTrustarchitecturesignificantlybydirectlyestimat-
+ing both bounds of the price interval simultaneously within
+a single network. In contrast, the quantile-based conformal
+approachincreasestheoverallcomplexityoftheRefurbTrust
+architecture, as it requires training two separate networks to
+estimate the bounds of the price interval independently.
+Epistemic Uncertainty:- We also quantify the test-
+normalized epistemic uncertainty of the RefurbTrust ar-
+chitecture using a deep ensemble with M = 5 members,
+reported in Table 5. In the majority of categories, the Tube
+Lossobjectiveyieldslowerinter-memberdisagreementthan
+the quantile loss, indicating greater stability across training
+runs and therefore more trustworthy intervals. TL+CR at-
+tainssubstantiallylowerinter-memberdisagreementon 5/12
+categories (including a 3.3× reduction on Bikes: 75,322
+vs. 245,811, Books: 656 vs. 1,177, Game Ent.: 12,058
+vs. 22,726, Laptop: 10,554 vs. 25,378, and TV: 30,482
+vs. 54,133), whereas matched CQR shows lower disper-
+siononextremehigh-scalecategoriessuchasCars(372,114
+vs. 2,219,320) and Flat (4,725,084 vs. 17,088,386). Expos-
+ing σmodel enables marketplaces to flag ambiguous listings
+where structural heads disagree.
+Complexity of the RefurbTrust architecture:- We now
+analyze the computational complexity of the RefurbTrust
+architecture in terms of trainable parameters, for the config-
+uration combining token-level multimodal fusion, the Tube
+Table 6: Parameter count of the MLP head (dual ordered
+outputs).
+Layer Weights (W) Biases (b) Total Parameters
+Linear (1536 → 512) 1536 × 512 = 786,432 512 786,944
+LayerNorm (512) 512 (γ) 512 (β) 1,024
+Linear (512 → 128) 512 × 128 = 65,536 128 65,664
+Linear (128 → 2) Dual (bi, wi: 128 → 1 ×2) 128 × 2 = 256 2 258
+Total per MLP 853,890
+Table7:ParametercountoftheToken-LevelCross-Attention
+model (old: 5,578,626).
+Component Weights (W) Biases (b) Total Params
+Input LayerNorm (LNv , LNt) 2 × 768 2 × 768 3,072
+Image → Text Attention (8-head) (3 × 7682) + 7682 (3 × 768) + 768 2,362,368
+Text → Image Attention (8-head) (3 × 7682) + 7682 (3 × 768) + 768 2,362,368
+Token Proj. (vproj, tproj, 768 → 512 + LN) 2 × (393,216 + 512) 2 × (512 + 512) 789,504
+MLP Head (Table 6) Fusion MLP (1024 → 512 → 128 + LN + Dual) 590,336 + 256 1,152 + 2 853,890 591,746
+Total Cross Attn Model 5,578,626 6,109,058
+Loss objective, and a five-member deep ensemble.
+Tables 6 and 7 report the trainable-parameter break-
+down for the two structurally distinct member types in the
+mixed ensemble, computed directly from the layer dimen-
+sions. Each of the four MLP heads follows the 1536 →
+512 → 128 → (bi, wi) architecture and accounts for
+853,890 parameters. The token-level cross-attention head
+adds input LayerNorms (3,072), two bidirectional 8-head
+attention blocks (2 × 2,362,368), modality token projec-
+tions(789,504),andthefusionoutputhead(591,746),total-
+ing 5,578,626 6,109,058 parameters. The ensemble thus totals
+4×853,890+5, 578, 6266,109,058 = 8, 994, 1869, 524,618
+trainableparameters,ofwhichthecross-attentionheadalone
+accounts for roughly 62% 64.1%.
+Replacing the Tube Loss conformal framework with the
+quantile loss conformal framework would double this cost,
+since the quantile approach requires two networks to be
+trained independently, one for each bound of the price in-
+terval. Unlike naive dual-network quantile regression, our
+matchedCQRbaselineusesthisexactsamesharedfive-head
+ensemble with two ordered outputs (9,524,618 parameters,
+1×parameterparity),isolatingobjectivedifferenceswithout
+architectural confounding.
+Scope, Limitations, and Deployment Considerations:-
+Several practical boundaries frame our findings. First, be-
+cause our benchmark pairs images and descriptions with
+seller-listed asking prices rather than completed transac-
+tion receipts, RefurbTrust models market asking-price un-
+certainty rather than final negotiated settlement values. Sec-
+ond, our curated cross-sectional corpus lacks timestamps
+and unique seller identifiers, preventing chronological or
+seller-grouped validation against temporal price drift and
+multi-item dealer patterns; production deployment should
+incorporate time-ordered calibration splits. Third, split con-
+formalization provides marginal 1 − α coverage guarantees
+across a category rather than conditional coverage within
+fine-grained price tiers (e.g., budget vs. luxury subpopula-
+tions) or under noisy/corrupted inputs; similarly, additive
+
+--- PAGE 10 ---
+INRshiftsclampedatzero(max(0, ¯y1 − ˆQens))cansaturate
+atINR0onlow-priceditems,pointingtomultiplicativelog-
+space or localized conformal calibration (??) as promising
+next steps.
+A detailed description of the RFP listings and the full set
+of experimental results for the RefurbTrust framework is
+provided in the supplementary material.
+Conclusions
+Thispaperproposesatrustworthymultimodalinterval-based
+framework for predicting refurbished product asking prices,
+explicitlyaddressinguncertaintyarisingfromheterogeneous
+product conditions and incomplete multimodal information.
+By replacing point-wise estimates with bound-ordered, con-
+formalized price intervals via ensemble-first aggregation
+over token-level CLIP cross-attention and four MLP heads,
+the approach provides more reliable and interpretable pric-
+ing guidance. Experiments on 51,783 4,635 verified listings
+spanning 12 categories (alongside 5-split stability verifi-
+cation) demonstrate that RefurbTrust is the only tested
+method achieving ≥ 95% coverage across all 12/12 cate-
+gories (1.0172 mean CWC vs. 1.4248 for matched CQR),
+whiledocumentingcleartrade-offswithpinball-basedwidth
+andadditivelower-boundclampingtoguidetransparentmar-
+ketplace deployment.
+References
+Anand, P.; Bandyopadhyay, T.; and Chandra, S. 2026. Tube
+Loss:ANovelLossFunctionforPredictionIntervalEstima-
+tion. Transactions on Machine Learning Research.
+Angelopoulos, A. N.; and Bates, S. 2021. A Gentle Intro-
+duction to Conformal Prediction and Distribution-Free Un-
+certainty Quantification. arXiv preprint arXiv:2107.07511.
+Bergmann, S.; and Feuerriegel, S. 2025. Machine learning
+for predicting used car resale prices using granular vehicle
+equipment information. Expert Systems with Applications,
+263: 125640.
+Fathalla,A.;Salah,A.;Li,K.;Li,K.;andFrancesco,P.2020.
+Deepend-to-endlearningforpricepredictionofsecond-hand
+items. Knowledge and Information Systems, 62(12): 4541–
+4568.
+Han, L.; Yin, Z.; Xia, Z.; Guo, L.; Tang, M.; and Jin, R.
+2021. Price suggestion for online second-hand items. In
+2020 25th International Conference on Pattern Recognition
+(ICPR), 5920–5927. IEEE.
+Han, L.; Yin, Z.; Xia, Z.; Tang, M.; and Jin, R. 2020. Price
+suggestion for online second-hand items with texts and im-
+ages. In Proceedings of the 28th ACM International Confer-
+ence on Multimedia, 2784–2792.
+Hankar, M.; Birjali, M.; and Beni-Hssane, A. 2022. Used
+carpricepredictionusingmachinelearning:Acasestudy. In
+2022 11th International Symposium on Signal, Image, Video
+and Communications (ISIVC), 1–4. IEEE.
+Jiang, K. 2024. Effective e-commerce price prediction with
+machine learning technologies. In Proceedings of the Inter-
+national Conference on Algorithms, Software Engineering,
+and Network Security, 603–608.
+Jin, C. 2021. Price prediction of used cars using machine
+learning. In 2021 IEEE International Conference on Emer-
+gency Science and Information Technology (ICESIT), 223–
+230. IEEE.
+Khosravi,A.;Nahavandi,S.;Creighton,D.;andAtiya,A.F.
+2011. LowerUpperBoundEstimationMethodforConstruc-
+tion of Neural Network-Based Prediction Intervals. IEEE
+Transactions on Neural Networks, 22(3): 337–346.
+Lai, Y.; Shi, Y.; Han, Y.; Shao, Y.; Qi, M.; and Li, B. 2021.
+Exploring uncertainty in deep learning for construction of
+prediction intervals. arXiv preprint arXiv:2104.12953.
+Lakshminarayanan, B.; Pritzel, A.; and Blundell, C. 2017.
+Simple and scalable predictive uncertainty estimation using
+deepensembles. Advances in neural information processing
+systems, 30.
+Pearce,T.;Brintrup,A.;Zaki,M.;andNeely,A.2018. High-
+qualitypredictionintervalsfordeeplearning:Adistribution-
+free, ensembled approach. In International conference on
+machine learning, 4075–4084. PMLR.
+Radford, A.; Kim, J. W.; Hallacy, C.; Ramesh, A.; Goh,
+G.; Agarwal, S.; Sastry, G.; Askell, A.; Mishkin, P.; Clark,
+J.; et al. 2021. Learning transferable visual models from
+natural language supervision. In International conference
+on machine learning, 8748–8763. PmLR.
+Redwan,K.;Datto,S.;Ahmed,M.;Masum,H.R.;AlSohan,
+M. F. A.; and Shufian, A. 2025. A multimodal deep learn-
+ing framework for integrating visual, textual and categorical
+features in retail price estimation. Array, 100565.
+Romano, Y.; Patterson, E.; and Candes, E. 2019. Confor-
+malizedquantileregression. Advances in neural information
+processing systems, 32.
+Sluijterman, L.; Cator, E.; and Heskes, T. 2024. How to
+evaluate uncertainty estimates in machine learning for re-
+gression? Neural Networks, 173: 106203.
+Vovk,V.;Gammerman,A.;andShafer,G.2005. Algorithmic
+Learning in a Random World. New York: Springer.
+Winkler, R. L. 1972. A Decision-Theoretic Approach to
+Interval Estimation. Journal of the American Statistical As-
+sociation, 67(337): 187–191.
+Zehtab-Salmasi, A.; Feizi-Derakhshi, A.-R.; Nikzad-
+Khasmakhi, N.; Asgari-Chenaghlu, M.; and Nabipour, S.
+2023. Multimodalpriceprediction. Annals of Data Science,
+10(3): 619–635.
